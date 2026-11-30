@@ -868,3 +868,9 @@ details.del-all summary { color: #B42318; }
 .lv-pulse { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #16A34A; margin-right: 6px; box-shadow: 0 0 0 0 rgba(22,163,74,.5); animation: lvp 2s infinite; }
 @keyframes lvp { 70% { box-shadow: 0 0 0 7px rgba(22,163,74,0); } 100% { box-shadow: 0 0 0 0 rgba(22,163,74,0); } }
 @media (max-width: 640px) { .lv-top { grid-template-columns: 1fr 1fr; gap: 10px; } .lv-big { font-size: 2rem; } .lv-table td, .lv-table th { padding: 8px 6px; } }
+.cf-turnstile { margin: 10px 0 4px; min-height: 65px; }
+/* Email verification */
+.verify-banner { display: flex; justify-content: space-between; align-items: center; gap: 14px 24px; flex-wrap: wrap; margin: 0 0 20px; padding: 18px 22px; border-radius: 16px; background: #FFF6E5; border: 1px solid #EED9A8; color: var(--ink-deep); }
+.verify-banner form { margin: 0; }
+.verify-note { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: #FFF6E5; color: #6B4F14; font-size: .92rem; }
+.form.is-locked { opacity: .5; pointer-events: none; }

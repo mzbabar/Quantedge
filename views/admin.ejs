@@ -74,7 +74,7 @@
       <div class="kpi"><span class="num"><%= leads.filter(l => l.type === 'guide').length %></span>Playbook downloads</div>
       <div class="kpi"><span class="num"><%= testAttempts.length %></span>practice tests taken</div>
       <div class="kpi"><span class="num"><%= quizAttempts.length %></span>score checks taken</div>
-      <div class="kpi"><span class="num"><%= students.length %></span>students</div>
+      <div class="kpi"><span class="num"><%= students.length %></span>students<% const unconf = students.filter(x => x.emailVerified === false).length; if (unconf) { %> <span class="small muted">(<%= unconf %> haven't confirmed email)</span><% } %></div>
       <div class="kpi"><span class="num"><%= sessions.filter(s => s.status === 'requested').length %></span>free sessions to schedule</div>
       <div class="kpi"><span class="num"><%= enrollments.filter(e => e.status === 'pending_payment').length %></span>bootcamp pending payment</div>
       <div class="kpi"><span class="num"><%= enrollments.filter(e => e.status === 'active').length %></span>bootcamp enrolled</div>

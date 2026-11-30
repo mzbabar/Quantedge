@@ -12,11 +12,12 @@
       <label>Email<input type="email" name="email" required value="<%= form.email || '' %>" autocomplete="email"></label>
       <label>Phone <span class="muted">(optional)</span><input name="phone" value="<%= form.phone || '' %>" autocomplete="tel"></label>
       <div class="row2">
-        <label>Planned test date<input type="date" name="testDate" value="<%= form.testDate || '' %>"></label>
-        <label>Target total score<input name="targetScore" placeholder="e.g. 655" value="<%= form.targetScore || '' %>"></label>
+        <label>Planned GMAT test date<input type="date" name="testDate" required min="<%= testDateMin %>" max="<%= testDateMax %>" value="<%= form.testDate || '' %>"><span class="small muted">Not booked yet? Your best guess is fine.</span></label>
+        <label>Target total score<input type="number" name="targetScore" inputmode="numeric" required min="205" max="805" step="10" placeholder="e.g. 655" value="<%= form.targetScore || '' %>"><span class="small muted">GMAT Focus: 205–805</span></label>
       </div>
       <label>Password <span class="muted">(8+ characters)</span><input type="password" name="password" required minlength="8" autocomplete="new-password"></label>
       <label>Confirm password<input type="password" name="confirm" required minlength="8" autocomplete="new-password"></label>
+      <%- include('partials/botcheck') %>
       <button class="btn btn-block">Create account</button>
     </form>
     <p class="center muted">Already have an account? <a href="/login">Log in</a></p>

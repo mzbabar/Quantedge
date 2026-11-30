@@ -83,3 +83,10 @@ Set these in Vercel → Settings → Environment Variables, then redeploy:
 
 Notifications to training@: new account, score plan, Playbook download, free-call request, bootcamp registration, student question (reply-to = the student).
 Emails to students (reply-to = support@): welcome, score plan, Playbook link, free call confirmed (when you set status "scheduled" in /admin), tutor reply.
+
+## Sign-up protection
+- Bot check on sign-up, score plan, Playbook and contact forms: hidden honeypot field + signed time stamp (rejects submissions faster than 3 s or forged). Blocked attempts appear in the admin live feed as "Bot blocked".
+- Optional Cloudflare Turnstile (free "verify you are human" box): create a widget at dash.cloudflare.com → Turnstile for your domain, then set `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in Vercel and redeploy.
+- Email domains that can't receive mail are rejected on all forms.
+- Sign-up requires a future GMAT test date (within 2 years) and a valid GMAT Focus target score (205–805, ending in 5).
+- Email verification: new students get a "Confirm your email" link (expires in 48 h). Free-call booking and bootcamp registration unlock after confirming; the "New account" alert to training@ is sent only after confirmation. Accounts created before this change count as confirmed. Requires RESEND_API_KEY.

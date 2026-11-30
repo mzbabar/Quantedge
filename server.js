@@ -13,6 +13,8 @@ const TEST = require('./test-data');
 const SEO = require('./seo');
 const MAIL = require('./mailer');
 const LIVE = require('./live');
+const BOT = require('./botcheck');
+const VERIFY = require('./verify');
 const SAMPLES = require('./samples-data');
 const PROOF = require('./proof');
 const QUALIFY = require('./qualify');
@@ -47,7 +49,8 @@ app.set('trust proxy', 1);
 // Security headers. The CSP allows YouTube (privacy-enhanced) embeds and https images for the testimonial section.
 app.use(helmet({ contentSecurityPolicy: { directives: {
   'img-src': ["'self'", 'data:', 'https:'],
-  'frame-src': ['https://www.youtube-nocookie.com'],
+  'frame-src': ['https://www.youtube-nocookie.com', 'https://challenges.cloudflare.com'],
+  'script-src': ["'self'", 'https://challenges.cloudflare.com'], // Cloudflare Turnstile (only loaded when its keys are set)
 } } }));
 app.use(express.urlencoded({ extended: false, limit: '50kb' }));
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '7d' })); // local dev only; Vercel serves /public from its CDN
@@ -66,6 +69,15 @@ const safeUrl = (s) => { const v = clean(s, 500); return /^https?:\/\//i.test(v)
 const NEXT = { free: '/dashboard#free-session', test: '/practice-test' };
 const pickNext = (v) => (Object.prototype.hasOwnProperty.call(NEXT, v) ? v : '');
 const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+const addDays = (ymd, n) => { const d = new Date(ymd + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+// Bot check for public forms; logs the block to the live feed. Returns true when the request was blocked.
+async function blockBot(req, form) {
+  const why = await BOT.check(req);
+  if (!why) return false;
+  console.warn(`bot check blocked ${form}: ${why}`);
+  await LIVE.action(req, 'blocked', req.path, `Blocked ${form} submission (${why})`);
+  return true;
+}
 const flash = (req, type, msg) => { req.session.flash = { type, msg }; };
 const login = (req, user) => { req.session = { uid: user.id, csrf: crypto.randomBytes(24).toString('hex'), vid: req.session && req.session.vid }; }; // keeps the anonymous visit id so live activity follows one visitor
 
@@ -79,8 +91,12 @@ app.use(wrap(async (req, res, next) => {
   req.session.flash = null;
   res.locals.csrf = req.session.csrf;
   res.locals.path = req.path;
+  res.locals.verified = req.user ? VERIFY.isVerified(req.user) : true;
+  res.locals.testDateMin = addDays(dayKey(), 1);
+  res.locals.testDateMax = addDays(dayKey(), 730);
   next();
 }));
+app.use(BOT.locals);
 app.use(SEO.seoLocals(SITE));
 SEO.routes(app, SITE);
 app.use((req, res, next) => {
@@ -160,33 +176,83 @@ app.post('/register', authLimiter, wrap(async (req, res) => {
   const next = pickNext(req.body.next);
   const password = String(req.body.password || '');
   let error = null;
-  if (!form.name) error = 'Please enter your name.';
+  const minDate = addDays(dayKey(), 1), maxDate = addDays(dayKey(), 730);
+  const student = !ADMIN_EMAILS.includes(form.email); // the tutor's own account skips test date and target score
+  if (await blockBot(req, 'sign-up')) error = BOT.MESSAGE;
+  else if (!form.name) error = 'Please enter your name.';
   else if (!isEmail(form.email)) error = 'Please enter a valid email.';
+  else if (!(await VERIFY.domainOk(form.email))) error = VERIFY.BAD_DOMAIN;
+  else if (student && !/^\d{4}-\d{2}-\d{2}$/.test(form.testDate)) error = 'Please enter your planned GMAT test date (your best guess is fine).';
+  else if (student && form.testDate < minDate) error = 'Your planned test date must be in the future.';
+  else if (student && form.testDate > maxDate) error = 'Please choose a test date within the next two years.';
+  else if (student && (!/^\d{3}$/.test(form.targetScore) || +form.targetScore < 205 || +form.targetScore > 805 || form.targetScore.slice(-1) !== '5')) error = 'Please enter a valid GMAT Focus target score: a number from 205 to 805 that ends in 5 (e.g. 645 or 705).';
   else if (password.length < 8) error = 'Password must be at least 8 characters.';
   else if (password !== req.body.confirm) error = 'Passwords do not match.';
   else if ((await db.where('users', 'email', form.email)).length) error = 'An account with that email already exists. Try logging in.';
   if (error) return res.status(400).render('register', { title: 'Create account', form, error, next });
 
+  const isAdmin = ADMIN_EMAILS.includes(form.email);
+  const v = VERIFY.newToken();
   const user = await db.insert('users', {
     id: db.id(), ...form,
     passwordHash: await bcrypt.hash(password, 12),
-    role: ADMIN_EMAILS.includes(form.email) ? 'admin' : 'student',
+    role: isAdmin ? 'admin' : 'student',
+    emailVerified: isAdmin, ...(isAdmin ? {} : v.fields), next,
     source: clean(req.session.src, 20),
     createdAt: db.now(),
   });
   login(req, user);
+  const first = user.name.split(' ')[0];
+  await LIVE.action(req, 'signup', '/register', next === 'free' ? 'Created account to book a free call (email not yet confirmed)' : 'Created account (email not yet confirmed)');
+  if (isAdmin) { flash(req, 'success', `Welcome, ${first}!`); return res.redirect('/admin'); }
+  await sendVerifyEmail(req, user, v.token);
+  flash(req, 'info', `Almost done, ${first}! We sent a confirmation link to ${user.email}. Click it to unlock your free call booking.`);
+  res.redirect('/dashboard');
+}));
+
+// ---------- email verification ----------
+async function sendVerifyEmail(req, user, token) {
+  const url = `${SEO.baseUrl(req)}/verify/${token}`;
+  if (!process.env.RESEND_API_KEY) console.log(`[dev] verification link for ${user.email}: ${url}`);
+  await MAIL.toStudent(user.email, 'Confirm your email for MZB Academy', `Confirm your email, ${user.name.split(' ')[0]}`, [
+    'Thanks for creating your free MZB Academy account. Please confirm this is your email address so we can send your Zoom link and class updates.',
+    'This link expires in 48 hours. If you didn\'t sign up, you can ignore this email.'],
+    { url, label: 'Confirm my email' });
+}
+app.get('/verify/:token', wrap(async (req, res) => {
+  const token = String(req.params.token || '');
+  const [user] = /^[0-9a-f]{64}$/.test(token) ? await db.where('users', 'verifyHash', VERIFY.hash(token)) : [];
+  if (!user) return res.status(400).render('error', { title: 'Link not valid', message: 'This confirmation link is not valid or was already used. Log in to see your account or request a new link from your dashboard.' });
+  if (Date.parse(user.verifyExpires) < Date.now()) return res.status(400).render('error', { title: 'Link expired', message: 'This confirmation link has expired. Log in and use "Resend confirmation email" on your dashboard.' });
+  await db.update('users', user.id, { emailVerified: true, verifiedAt: db.now(), verifyHash: null, verifyExpires: null });
   const base = SEO.baseUrl(req), first = user.name.split(' ')[0];
   await Promise.all([
-    MAIL.notify(`New account: ${user.name}`, [['Name', user.name], ['Email', user.email], ['Phone', user.phone], ['Test date', user.testDate], ['Target score', user.targetScore], ['Next step', next === 'free' ? 'Booking a free call' : next], ['Source', user.source]], { replyTo: user.email, link: `${base}/admin` }),
+    MAIL.notify(`New account: ${user.name}`, [['Name', user.name], ['Email', user.email + ' (confirmed)'], ['Phone', user.phone], ['Test date', user.testDate], ['Target score', user.targetScore], ['Next step', user.next === 'free' ? 'Booking a free call' : (user.next || '')], ['Source', user.source]], { replyTo: user.email, link: `${base}/admin` }),
     MAIL.toStudent(user.email, 'Welcome to MZB Academy', `Welcome, ${first}!`, [
-      'Your free MZB Academy account is ready. From your student dashboard you can book your free 1-on-1 Zoom call, take the full-length practice test, and ask your tutor questions.',
+      'Your email is confirmed and your free MZB Academy account is ready. From your student dashboard you can book your free 1-on-1 Zoom call, take the full-length practice test, and ask your tutor questions.',
       'On your free call we review your GMAT score plan, work a few timed questions together, and if it is the right fit you can set up your bootcamp sessions.'],
       { url: `${base}/dashboard#free-session`, label: 'Book my free call' }),
+    LIVE.action(req, 'verified', '/verify', `Confirmed email (${user.name})`),
   ]);
-  await LIVE.action(req, 'signup', '/register', next === 'free' ? 'Created account to book a free call' : 'Created account');
-  flash(req, 'success', `Welcome, ${first}! Your account is ready.`);
-  res.redirect(NEXT[next] || '/dashboard');
+  if (req.user && req.user.id === user.id) { flash(req, 'success', `Email confirmed. You're all set, ${first}! Book your free call below.`); return res.redirect('/dashboard#free-session'); }
+  flash(req, 'success', 'Email confirmed! Log in to book your free call.');
+  res.redirect('/login?next=free');
 }));
+app.post('/verify/resend', authLimiter, wrap(async (req, res) => {
+  if (!req.user) return res.redirect('/login');
+  if (VERIFY.isVerified(req.user)) return res.redirect('/dashboard');
+  if (req.user.verifySentAt && Date.now() - Date.parse(req.user.verifySentAt) < 60 * 1000) { flash(req, 'info', 'We just sent a link. Please wait a minute before asking for another.'); return res.redirect('/dashboard'); }
+  const v = VERIFY.newToken();
+  await db.update('users', req.user.id, v.fields);
+  await sendVerifyEmail(req, req.user, v.token);
+  flash(req, 'success', `New confirmation link sent to ${req.user.email}. Check your inbox and spam folder.`);
+  res.redirect('/dashboard');
+}));
+const requireVerified = (req, res, next) => {
+  if (VERIFY.isVerified(req.user)) return next();
+  flash(req, 'info', 'Please confirm your email first. Click the link we sent you, or resend it below.');
+  res.redirect('/dashboard');
+};
 
 app.get('/login', (req, res) => {
   if (req.user) return res.redirect('/dashboard');
@@ -295,9 +361,11 @@ app.post('/plan', planLimiter, wrap(async (req, res) => {
   for (const q of QUALIFY.QUESTIONS) { const v = String(req.body[q.id] || ''); if (q.options.some(o => o[0] === v)) answers[q.id] = v; }
   const form = { ...answers, name: clean(req.body.name, 100), email: clean(req.body.email, 200).toLowerCase(), consent: req.body.consent === 'yes' };
   let error = null;
-  if (Object.keys(answers).length < QUALIFY.QUESTIONS.length) error = 'Please answer every question.';
+  if (await blockBot(req, 'score plan')) error = BOT.MESSAGE;
+  else if (Object.keys(answers).length < QUALIFY.QUESTIONS.length) error = 'Please answer every question.';
   else if (!form.name) error = 'Please enter your first name.';
   else if (!isEmail(form.email)) error = 'Please enter a valid email so we can send your plan.';
+  else if (!(await VERIFY.domainOk(form.email))) error = VERIFY.BAD_DOMAIN;
   if (error) return res.status(400).render('plan', { title: 'Get your GMAT score plan', questions: QUALIFY.QUESTIONS, error, form });
   const lead = await db.insert('leads', { id: db.id(), type: 'plan', userId: req.user ? req.user.id : null, name: form.name, email: form.email,
     consent: form.consent, answers, source: clean(req.session.src, 20), status: 'new', createdAt: db.now() });
@@ -329,6 +397,8 @@ const GUIDE_PDF = '/downloads/mzb-gmat-quant-playbook.pdf';
 app.get('/guide', (req, res) => res.render('guide', { title: 'Free GMAT Quant Playbook', error: null, form: {} }));
 app.post('/guide', planLimiter, wrap(async (req, res) => {
   const form = { name: clean(req.body.name, 100), email: clean(req.body.email, 200).toLowerCase(), consent: req.body.consent === 'yes' };
+  if (await blockBot(req, 'Playbook')) return res.status(400).render('guide', { title: 'Free GMAT Quant Playbook', error: BOT.MESSAGE, form });
+  if (form.name && isEmail(form.email) && !(await VERIFY.domainOk(form.email))) return res.status(400).render('guide', { title: 'Free GMAT Quant Playbook', error: VERIFY.BAD_DOMAIN, form });
   if (!form.name || !isEmail(form.email)) return res.status(400).render('guide', { title: 'Free GMAT Quant Playbook', error: 'Please enter your first name and a valid email.', form });
   const lead = await db.insert('leads', { id: db.id(), type: 'guide', userId: req.user ? req.user.id : null, name: form.name, email: form.email,
     consent: form.consent, answers: {}, source: clean(req.session.src, 20), status: 'new', createdAt: db.now() });
@@ -404,7 +474,7 @@ app.get('/dashboard', requireAuth, wrap(async (req, res) => {
   res.render('dashboard', { title: 'My dashboard', enrollment, freeSession, posts, questions, lastQuiz, tests, myPlan });
 }));
 
-app.post('/free-session', requireAuth, wrap(async (req, res) => {
+app.post('/free-session', requireAuth, requireVerified, wrap(async (req, res) => {
   const [existing] = await db.where('bookings', 'userId', req.user.id);
   if (existing && existing.status !== 'cancelled') { flash(req, 'info', 'You already have a free session request.'); return res.redirect('/dashboard#free-session'); }
   await db.insert('bookings', {
@@ -420,7 +490,7 @@ app.post('/free-session', requireAuth, wrap(async (req, res) => {
   res.redirect('/dashboard#free-session');
 }));
 
-app.post('/enroll', requireAuth, wrap(async (req, res) => {
+app.post('/enroll', requireAuth, requireVerified, wrap(async (req, res) => {
   let [e] = await db.where('enrollments', 'userId', req.user.id);
   if (!e) e = await db.insert('enrollments', { id: db.id(), userId: req.user.id, cohort: clean(req.body.cohort, 60), status: 'pending_payment', createdAt: db.now() });
   else if (e.status === 'cancelled') e = await db.update('enrollments', e.id, { status: 'pending_payment', cohort: clean(req.body.cohort, 60) || e.cohort });
@@ -452,9 +522,10 @@ app.get('/contact', (req, res) => res.render('contact', { title: 'Contact us', t
 app.post('/contact', planLimiter, wrap(async (req, res) => {
   const form = { name: clean(req.body.name, 100), email: clean(req.body.email, 200).toLowerCase(), topic: CONTACT_TOPICS.includes(req.body.topic) ? req.body.topic : 'Other', message: clean(req.body.message, 4000) };
   let error = null;
-  if (String(req.body.website || '')) return res.redirect('/contact?sent=1'); // honeypot
-  if (!form.name) error = 'Please enter your name.';
+  if (await blockBot(req, 'contact')) error = BOT.MESSAGE;
+  else if (!form.name) error = 'Please enter your name.';
   else if (!isEmail(form.email)) error = 'Please enter a valid email so we can reply.';
+  else if (!(await VERIFY.domainOk(form.email))) error = VERIFY.BAD_DOMAIN;
   else if (form.message.length < 5) error = 'Please write your message.';
   if (error) return res.status(400).render('contact', { title: 'Contact us', topics: CONTACT_TOPICS, form, error, sent: false });
   await db.insert('messages', { id: db.id(), ...form, createdAt: db.now() });

@@ -22,7 +22,7 @@
         <label class="plan-field">Email<input type="email" name="email" autocomplete="email" value="<%= form.email || '' %>" required></label>
         <label class="plan-field">Topic<select name="topic"><% topics.forEach(t => { %><option <%= form.topic === t ? 'selected' : '' %>><%= t %></option><% }) %></select></label>
         <label class="plan-field">Message<textarea name="message" rows="5" maxlength="4000" required><%= form.message || '' %></textarea></label>
-        <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+        <%- include('partials/botcheck') %>
         <button class="btn v-btn-gold btn-block">Send message</button>
         <p class="small muted center">We only use your details to reply. <a href="/privacy">Privacy</a></p>
       <% } %>

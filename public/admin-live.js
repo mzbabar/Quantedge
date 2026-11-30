@@ -12,7 +12,7 @@
   var tidy = function (t) { return String(t || '').replace(/\s*[|·]\s*MZB Academy\s*$/, ''); };
   function el(tag, cls, text) { var x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; }
   function whereCell(e) { var td = el('td', 'lv-where'); td.appendChild(el('span', 'lv-flag', flag(e.country))); td.appendChild(document.createTextNode(' ' + place(e))); return td; }
-  var LABEL = { plan: 'Score plan', playbook: 'Playbook', signup: 'Sign-up', freecall: 'Free call', bootcamp: 'Bootcamp', contact: 'Contact' };
+  var LABEL = { plan: 'Score plan', playbook: 'Playbook', signup: 'Sign-up', freecall: 'Free call', bootcamp: 'Bootcamp', contact: 'Contact', blocked: 'Bot blocked', verified: 'Email confirmed' };
 
   function what(e) {
     var td = el('td');

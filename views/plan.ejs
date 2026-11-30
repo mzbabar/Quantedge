@@ -35,6 +35,7 @@
           <label class="plan-field">Email<input type="email" name="email" autocomplete="email" value="<%= form.email || (user ? user.email : '') %>" required></label>
         </div>
         <label class="consent"><input type="checkbox" name="consent" value="yes" <%= form.consent ? 'checked' : '' %>> Email me my plan and occasional GMAT Quant tips. You can unsubscribe any time.</label>
+      <%- include('partials/botcheck') %>
         <button class="btn v-btn-gold btn-block">Show my score plan</button>
         <p class="small muted center">We use your email only to send your plan and follow up about your free session. <a href="/privacy">Privacy policy</a></p>
       </fieldset>

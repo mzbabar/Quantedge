@@ -1,0 +1,3 @@
+<input type="hidden" name="_ts" value="<%= bot.stamp %>">
+<label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+<% if (bot.siteKey) { %><div class="cf-turnstile" data-sitekey="<%= bot.siteKey %>" data-theme="light"></div><script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script><% } %>
