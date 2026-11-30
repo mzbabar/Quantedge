@@ -41,6 +41,11 @@ const PAGES = {
     description: 'A free, 20-page GMAT Focus Quant playbook: how the section works, a pacing plan, the 8 concepts that show up most, worked examples and a 2-week study plan.',
     priority: '0.8', changefreq: 'monthly',
   },
+  '/book': {
+    title: 'GMAT Quant Mastery (PDF Book): 338 Questions + 4 Mock Exams | MZB Academy',
+    description: 'The complete GMAT Focus Quant prep book: 16 lessons with step-by-step solutions, 338 original practice questions, and 4 full 21-question mock exams. Instant PDF download.',
+    priority: '0.9', changefreq: 'monthly',
+  },
   '/contact': { title: 'Contact MZB Academy | GMAT Quant Coaching', description: 'Questions about GMAT Quant coaching, the free 1-on-1 call or the 4-week bootcamp? Send us a message and we will reply by email.', priority: '0.4', changefreq: 'yearly' },
   '/privacy': { title: 'Privacy Policy | MZB Academy', description: 'How MZB Academy collects, uses and protects your information.', priority: '0.2', changefreq: 'yearly' },
   '/terms': { title: 'Terms of Use | MZB Academy', description: 'The terms for using the MZB Academy website, practice tests and GMAT Quant courses.', priority: '0.2', changefreq: 'yearly' },
@@ -51,7 +56,7 @@ const PAGES = {
   },
 };
 // Anything under these paths is private or thin, so it's kept out of search and AI indexes.
-const PRIVATE = ['/guide/thanks', '/plan/', '/admin', '/dashboard', '/login', '/register', '/free', '/practice-test/', '/quiz/', '/enroll', '/questions', '/free-session', '/logout'];
+const PRIVATE = ['/book/success', '/book/download/', '/guide/thanks', '/plan/', '/admin', '/dashboard', '/login', '/register', '/free', '/practice-test/', '/quiz/', '/enroll', '/questions', '/free-session', '/logout'];
 const isPrivate = (p) => PRIVATE.some(x => (x.endsWith('/') ? p.startsWith(x) : p === x || p.startsWith(x + '/')));
 
 function baseUrl(req) {
@@ -74,6 +79,14 @@ function pageLd(path, base, site) {
   const org = { '@id': `${base}/#org` };
   const graph = [orgLd(base, site), { '@type': 'WebSite', '@id': `${base}/#website`, url: `${base}/`, name: site.name, publisher: org, inLanguage: 'en' }];
   const price = String(site.bootcampPrice || '').replace(/[^0-9.]/g, '');
+  if (path === '/book') {
+    graph.push({
+      '@type': 'Book', '@id': `${base}/book#book`, name: 'GMAT Quant Mastery', bookFormat: 'https://schema.org/EBook', inLanguage: 'en', numberOfPages: 121,
+      author: org, publisher: org, url: `${base}/book`, image: `${base}/brand/og-image.png`,
+      description: 'A complete GMAT Focus Quantitative Reasoning prep book: 16 lessons, 338 original questions with full solutions, and 4 full mock exams.',
+      offers: { '@type': 'Offer', price: String((parseInt(process.env.BOOK_PRICE_CENTS || '3900', 10) / 100).toFixed(2)), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: `${base}/book` },
+    });
+  }
   if (path === '/') {
     graph.push({
       '@type': 'Course', '@id': `${base}/#bootcamp`, name: 'GMAT Quant Bootcamp (4 weeks, live on Zoom)',
@@ -134,7 +147,7 @@ function routes(app, site) {
     const base = baseUrl(req);
     res.type('text/plain').set('Cache-Control', 'public, max-age=3600');
     if (IS_PREVIEW) return res.send('User-agent: *\nDisallow: /\n');
-    const disallow = ['/guide/thanks/', '/plan/', '/admin', '/dashboard', '/login', '/register', '/free', '/practice-test/', '/quiz/result/'].map(p => `Disallow: ${p}`).join('\n');
+    const disallow = ['/book/success', '/book/download/', '/guide/thanks/', '/plan/', '/admin', '/dashboard', '/login', '/register', '/free', '/practice-test/', '/quiz/result/'].map(p => `Disallow: ${p}`).join('\n');
     res.send([
       '# MZB Academy: search engines and AI assistants are welcome on public pages.',
       'User-agent: *', 'Allow: /', disallow, '',
@@ -165,6 +178,7 @@ function routes(app, site) {
 - [Free GMAT Quant score check](${base}/quiz): 12 timed questions with a practice score range, weak topics and step-by-step solutions. No sign-up.
 - [Get your GMAT score plan](${base}/plan): a 2-minute quiz that shows the Quant score to aim for and a step-by-step plan.
 - [Free GMAT Quant Playbook (PDF)](${base}/guide): a self-study guide with a pacing plan, core concepts and a 2-week study plan.
+- [GMAT Quant Mastery (PDF book)](${base}/book): 16 lessons with worked solutions, 338 original questions and 4 full mock exams, $39.
 - [Book a free 1-on-1 Zoom session](${base}/free): During your free class, you'll get the option to set up your bootcamp sessions.
 
 ## GMAT Quant facts (GMAT Focus Edition)

@@ -1,0 +1,28 @@
+<%- include('partials/header') %>
+<section class="g-hero">
+  <div class="wrap narrow center">
+    <% if (pending) { %>
+      <p class="eyebrow v-eyebrow-gold">Almost there</p>
+      <h1 class="g-h1">We're confirming <em class="serif">your payment.</em></h1>
+      <p class="g-lead">This usually takes a few seconds. Refresh this page in a moment. We'll also email your download link as soon as the payment clears.</p>
+    <% } else { %>
+      <p class="eyebrow v-eyebrow-gold">Thank you<% if (order.name) { %>, <%= order.name.split(' ')[0] %><% } %>!</p>
+      <h1 class="g-h1">Your book is <em class="serif">ready.</em></h1>
+      <p class="g-lead">Your copy of GMAT Quant Mastery is personalized for <b><%= order.email %></b>. We've also emailed you this download link.</p>
+      <div class="v-cta-row v-center"><a class="btn v-btn-gold btn-lg" href="<%= link %>">Download my book (PDF)</a></div>
+      <p class="v-micro">You can download it up to <%= maxDl %> times. Save it to your device or print it.</p>
+    <% } %>
+  </div>
+</section>
+<section class="v-section">
+  <div class="wrap narrow">
+    <h2 class="v-h2 center">Get the most from <em class="serif">your book</em></h2>
+    <ol class="pr-steps">
+      <li><b>Read "How to use this book" and pick a study plan</b><span>4-week intensive or 8-week steady. Both are on page 3.</span></li>
+      <li><b>Start Chapter 1 and keep an error log</b><span>One line per missed question: topic, why you missed it, and the fix.</span></li>
+      <li><b>Want a coach? Get your free score plan</b><span>Two minutes to find your target Quant score, then a free 1-on-1 call with your tutor.</span></li>
+    </ol>
+    <div class="v-cta-row v-center"><a class="btn v-btn-navy" href="/plan">Get my free score plan</a></div>
+  </div>
+</section>
+<%- include('partials/footer') %>

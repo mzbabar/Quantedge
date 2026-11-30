@@ -36,6 +36,13 @@
     </div>
     <% } %>
 
+    <% if (myBook) { %>
+    <div class="dash-plan dash-book">
+      <div><p class="pr-k">Your book</p><h2>GMAT Quant <span>Mastery</span></h2><p>Your personalized copy: 16 lessons, 338 questions and 4 mock exams. Downloaded <%= myBook.downloads %> of <%= myBook.max %> times.</p></div>
+      <div class="dash-plan-cta"><a class="btn v-btn-gold btn-sm" href="<%= myBook.link %>">Download (PDF)</a></div>
+    </div>
+    <% } %>
+
     <div class="grid-2">
       <!-- Free session -->
       <div class="card" id="free-session">

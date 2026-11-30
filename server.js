@@ -15,6 +15,7 @@ const MAIL = require('./mailer');
 const LIVE = require('./live');
 const BOT = require('./botcheck');
 const VERIFY = require('./verify');
+const BOOK = require('./book');
 const SAMPLES = require('./samples-data');
 const PROOF = require('./proof');
 const QUALIFY = require('./qualify');
@@ -50,9 +51,23 @@ app.set('trust proxy', 1);
 app.use(helmet({ contentSecurityPolicy: { directives: {
   'img-src': ["'self'", 'data:', 'https:'],
   'frame-src': ['https://www.youtube-nocookie.com', 'https://challenges.cloudflare.com'],
+  'form-action': ["'self'", 'https://checkout.stripe.com'], // the book checkout redirects to Stripe
   'script-src': ["'self'", 'https://challenges.cloudflare.com'], // Cloudflare Turnstile (only loaded when its keys are set)
 } } }));
 app.use(express.urlencoded({ extended: false, limit: '50kb' }));
+// Stripe webhook: needs the raw body for signature checks, and is called by Stripe (no session/CSRF).
+app.post('/stripe/webhook', express.raw({ type: 'application/json', limit: '1mb' }), async (req, res) => {
+  try {
+    const raw = Buffer.isBuffer(req.body) ? req.body.toString('utf8') : '';
+    if (!BOOK.verifyWebhook(raw, req.get('stripe-signature'))) return res.status(400).send('Invalid signature');
+    const evt = JSON.parse(raw);
+    if (evt.type === 'checkout.session.completed' || evt.type === 'checkout.session.async_payment_succeeded') {
+      const { order, created } = await BOOK.fulfill(evt.data.object);
+      if (order && created) await afterPurchase(req, order, false);
+    }
+    res.json({ received: true });
+  } catch (e) { console.error('stripe webhook:', e.message); res.status(500).send('Webhook error'); }
+});
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: '7d' })); // local dev only; Vercel serves /public from its CDN
 // Signed-cookie sessions: stateless, so they work across Vercel's serverless instances.
 app.use(cookieSession({
@@ -112,7 +127,7 @@ app.use((req, res, next) => {
 // browsing, the admin pages and non-page requests aren't counted. No personal data is stored: only totals.
 const STATS_TZ = process.env.STATS_TZ || 'America/New_York';
 const BOT_RE = /bot|crawl|spider|slurp|preview|monitor|lighthouse|headless|curl|wget|python|axios|node-fetch|go-http|scrapy|facebookexternalhit|embedly|whatsapp|vercel/i;
-const TRACKED_PAGES = new Set(['/', '/plan', '/guide', '/contact', '/quiz', '/practice-test', '/register', '/login', '/dashboard', '/free', '/privacy', '/terms']);
+const TRACKED_PAGES = new Set(['/', '/book', '/plan', '/guide', '/contact', '/quiz', '/practice-test', '/register', '/login', '/dashboard', '/free', '/privacy', '/terms']);
 const dayKey = (d = new Date()) => d.toLocaleDateString('en-CA', { timeZone: STATS_TZ }); // YYYY-MM-DD
 // Weeks start on Monday; the key is that Monday's date.
 const weekKey = (day) => { const d = new Date(day + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
@@ -471,7 +486,9 @@ app.get('/dashboard', requireAuth, wrap(async (req, res) => {
   const myPlanLead = (await db.where('leads', 'email', req.user.email)).find(l => l.type !== 'guide' && l.answers && l.answers.target);
   const myPlan = myPlanLead ? { id: myPlanLead.id, ...QUALIFY.plan(myPlanLead.answers, null) } : null;
   const tests = (await db.where('test_attempts', 'userId', req.user.id)).filter(t => t.status === 'completed');
-  res.render('dashboard', { title: 'My dashboard', enrollment, freeSession, posts, questions, lastQuiz, tests, myPlan });
+  const myBook = (await db.where('orders', 'email', req.user.email)).find(o => o.status === 'paid');
+  res.render('dashboard', { title: 'My dashboard', enrollment, freeSession, posts, questions, lastQuiz, tests, myPlan,
+    myBook: myBook ? { link: BOOK.downloadPath(myBook), downloads: myBook.downloads || 0, max: BOOK.MAX_DL } : null });
 }));
 
 app.post('/free-session', requireAuth, requireVerified, wrap(async (req, res) => {
@@ -516,6 +533,56 @@ app.post('/questions', requireAuth, wrap(async (req, res) => {
   res.redirect('/dashboard#ask');
 }));
 
+// ---------- GMAT Quant Mastery e-book (Stripe) ----------
+const BOOK_TOC = [
+  ['Part I · The Game Plan', ['How the Quant Section Works']],
+  ['Part II · Arithmetic and Number Properties', ['Arithmetic, Fractions and Mental Math', 'Divisibility, Primes, Factors, GCF and LCM', 'Odds and Evens, Signs, Remainders and Units Digits', 'Percents', 'Ratios and Proportions']],
+  ['Part III · Algebra', ['Exponents and Roots', 'Linear Equations and Systems', 'Quadratics and Polynomials', 'Inequalities and Absolute Value', 'Functions, Sequences and Coordinate Geometry']],
+  ['Part IV · Word Problems', ['Rates, Speed and Work', 'Mixtures, Interest, Profit and Overlapping Sets']],
+  ['Part V · Statistics, Counting and Probability', ['Statistics', 'Counting', 'Probability']],
+];
+const bookLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false });
+async function afterPurchase(req, order, live) {
+  const base = SEO.baseUrl(req), link = base + BOOK.downloadPath(order);
+  const amount = '$' + (order.amount / 100).toFixed(2);
+  await Promise.all([
+    MAIL.toStudent(order.email, `Your copy of ${BOOK.TITLE}`, 'Your book is ready', [
+      `Thank you for buying ${BOOK.TITLE}. Your copy is personalized with your email address, and you can download it from the link below (up to ${BOOK.MAX_DL} times).`,
+      'Start with "How to use this book" and Chapter 1, keep an error log, and take Mock Exam 1 after Chapter 8.',
+      `Want a coach? Get your free GMAT score plan and book a free 1-on-1 call: ${base}/plan`],
+      { url: link, label: 'Download my book (PDF)' }),
+    MAIL.notify(`Book sale: ${order.email} (${amount})`, [['Buyer', order.email], ['Name', order.name], ['Amount', amount], ['Order', order.id], ['Stripe session', order.sessionId]], { replyTo: order.email, link: `${base}/admin#orders` }),
+    live ? LIVE.action(req, 'purchase', '/book', `Bought ${BOOK.TITLE} (${amount})`) : null,
+  ]);
+}
+app.get('/book', (req, res) => res.render('book', { title: BOOK.TITLE, price: BOOK.priceLabel(), enabled: BOOK.enabled(), canceled: req.query.canceled === '1', toc: BOOK_TOC }));
+app.post('/book/checkout', bookLimiter, wrap(async (req, res) => {
+  if (!BOOK.enabled()) { flash(req, 'error', 'Checkout is not available yet. Please try again soon.'); return res.redirect('/book'); }
+  await LIVE.action(req, 'checkout', '/book', 'Started checkout for the book');
+  const url = await BOOK.createCheckout({ base: SEO.baseUrl(req), email: req.user ? req.user.email : '', userId: req.user ? req.user.id : '' });
+  res.redirect(303, url);
+}));
+app.get('/book/success', wrap(async (req, res) => {
+  const sid = String(req.query.session_id || '');
+  if (!BOOK.enabled() || !/^cs_[A-Za-z0-9_]{10,200}$/.test(sid)) return res.redirect('/book');
+  const session = await BOOK.getSession(sid);
+  const { order, created } = await BOOK.fulfill(session);
+  if (order && created) await afterPurchase(req, order, true);
+  res.render('book-success', { title: 'Thank you', order, link: order ? BOOK.downloadPath(order) : null, maxDl: BOOK.MAX_DL, pending: !order });
+}));
+app.get('/book/download/:id/:sig', wrap(async (req, res, next) => {
+  const { id, sig } = req.params;
+  if (!/^ord_[0-9a-f]{20}$/.test(id) || !BOOK.validSig(id, sig)) return next();
+  const order = await db.get('orders', id);
+  if (!order) return next();
+  if (order.status !== 'paid') return res.status(403).render('error', { title: 'Download unavailable', message: `This order is no longer active. Questions? Email ${SITE.contactEmail}.` });
+  if ((order.downloads || 0) >= BOOK.MAX_DL) return res.status(429).render('error', { title: 'Download limit reached', message: `This copy has been downloaded ${order.downloads} times. Email ${SITE.contactEmail} from ${order.email} and we'll help.` });
+  const pdf = await BOOK.watermarked(order);
+  await db.update('orders', id, { downloads: (order.downloads || 0) + 1, lastDownloadAt: db.now() });
+  res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': 'attachment; filename="GMAT-Quant-Mastery-MZB-Academy.pdf"', 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' });
+  res.send(pdf);
+}));
+
 // ---------- contact us (emails support@mzbacademy.com) ----------
 const CONTACT_TOPICS = ['General question', 'Free call', 'Bootcamp & payment', 'My account', 'Other'];
 app.get('/contact', (req, res) => res.render('contact', { title: 'Contact us', topics: CONTACT_TOPICS, form: req.user ? { name: req.user.name, email: req.user.email } : {}, error: null, sent: req.query.sent === '1' }));
@@ -558,8 +625,9 @@ app.get('/admin', requireAuth, requireAdmin, wrap(async (req, res) => {
 
   const proof = await PROOF.getProof();
   const leads = await db.all('leads');
+  const orders = await db.all('orders');
   res.render('admin', {
-    proof, leads, planLabel: QUALIFY.label,
+    proof, leads, planLabel: QUALIFY.label, orders, bookPath: BOOK.downloadPath, bookEnabled: BOOK.enabled(),
     visits,
     title: 'Tutor admin',
     students: users.filter(x => x.role !== 'admin'),
@@ -570,6 +638,18 @@ app.get('/admin', requireAuth, requireAdmin, wrap(async (req, res) => {
     quizAttempts: await db.all('quiz_attempts'),
     testAttempts: (await db.all('test_attempts')).filter(t => t.status === 'completed'),
   });
+}));
+app.post('/admin/order/:id/resend', requireAuth, requireAdmin, wrap(async (req, res) => {
+  const order = await db.get('orders', req.params.id);
+  if (order) {
+    await MAIL.toStudent(order.email, `Your copy of ${BOOK.TITLE}`, 'Your download link', [`Here is your personal download link for ${BOOK.TITLE}.`], { url: SEO.baseUrl(req) + BOOK.downloadPath(order), label: 'Download my book (PDF)' });
+    flash(req, 'success', `Download link re-sent to ${order.email}.`);
+  }
+  res.redirect('/admin#orders');
+}));
+app.post('/admin/order/:id/status', requireAuth, requireAdmin, wrap(async (req, res) => {
+  if (['paid', 'revoked'].includes(req.body.status)) await db.update('orders', req.params.id, { status: req.body.status });
+  flash(req, 'success', 'Order updated.'); res.redirect('/admin#orders');
 }));
 app.get('/admin/live.json', requireAuth, requireAdmin, wrap(async (req, res) => {
   res.set('Cache-Control', 'no-store').json(await LIVE.feed());

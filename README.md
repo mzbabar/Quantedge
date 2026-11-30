@@ -90,3 +90,10 @@ Emails to students (reply-to = support@): welcome, score plan, Playbook link, fr
 - Email domains that can't receive mail are rejected on all forms.
 - Sign-up requires a future GMAT test date (within 2 years) and a valid GMAT Focus target score (205–805, ending in 5).
 - Email verification: new students get a "Confirm your email" link (expires in 48 h). Free-call booking and bootcamp registration unlock after confirming; the "New account" alert to training@ is sent only after confirmation. Accounts created before this change count as confirmed. Requires RESEND_API_KEY.
+
+## GMAT Quant Mastery e-book (Stripe)
+- Sales page `/book`; free sample `/downloads/gmat-quant-mastery-sample.pdf`; master PDF in `/private` (never public).
+- Checkout: Stripe Checkout (guest). Each download is watermarked on every page with the buyer's email + order number (pdf-lib), max 25 downloads per order.
+- Env vars: `STRIPE_SECRET_KEY` (required), `STRIPE_WEBHOOK_SECRET` (recommended), optional `BOOK_PRICE_CENTS` (default 3900) and `BOOK_MAX_DOWNLOADS` (default 25).
+- Stripe webhook: Dashboard → Developers → Webhooks → Add endpoint `https://YOUR-DOMAIN/stripe/webhook`, events `checkout.session.completed` and `checkout.session.async_payment_succeeded`; copy the signing secret into `STRIPE_WEBHOOK_SECRET`.
+- Admin `/admin#orders`: sales total, downloads, resend link, revoke/restore. Buyers with an account (same email) see the book in their dashboard.

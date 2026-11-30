@@ -165,6 +165,25 @@
       <% }) %>
     </div>
 
+    <div class="card" id="orders">
+      <h2>Book orders: GMAT Quant Mastery</h2>
+      <% if (!bookEnabled) { %><p class="small" style="color:#B42318">Stripe isn't connected yet: add STRIPE_SECRET_KEY (and STRIPE_WEBHOOK_SECRET) in Vercel to start selling.</p><% } %>
+      <% const paid = orders.filter(o => o.status === 'paid'); %>
+      <p class="small muted"><%= paid.length %> paid · $<%= (paid.reduce((t, o) => t + (o.amount || 0), 0) / 100).toFixed(2) %> total. Each download is watermarked with the buyer's email and order number.</p>
+      <% if (!orders.length) { %><p class="muted">No orders yet.</p><% } else { %>
+      <div class="table-wrap"><table>
+        <tr><th>Date</th><th>Buyer</th><th>Amount</th><th>Downloads</th><th>Status</th><th>Actions</th></tr>
+        <% orders.forEach(o => { %><tr>
+          <td><%= fmt(o.createdAt) %></td><td><%= o.email %><% if (o.name) { %><br><span class="small muted"><%= o.name %></span><% } %></td>
+          <td>$<%= ((o.amount || 0) / 100).toFixed(2) %></td><td><%= o.downloads || 0 %></td><td><%= o.status %></td>
+          <td class="order-actions">
+            <form method="post" action="/admin/order/<%= o.id %>/resend" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm">Resend link</button></form>
+            <form method="post" action="/admin/order/<%= o.id %>/status" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="status" value="<%= o.status === 'paid' ? 'revoked' : 'paid' %>"><button class="btn btn-sm <%= o.status === 'paid' ? 'btn-danger' : '' %>"><%= o.status === 'paid' ? 'Revoke' : 'Restore' %></button></form>
+          </td></tr><% }) %>
+      </table></div>
+      <% } %>
+    </div>
+
     <div class="card" id="leads">
       <h2>Leads: score plans &amp; Playbook downloads</h2>
       <p class="small muted">People who took the 2-minute score plan or downloaded the free Playbook. Follow up about the free call. Emails are for following up about the free session; only email marketing tips to people marked ✓ for consent.</p>

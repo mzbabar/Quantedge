@@ -1,0 +1,136 @@
+<%- include('partials/header') %>
+<%
+  const buy = (cls, label) => enabled
+    ? `<form method="post" action="/book/checkout" class="bk-buy"><input type="hidden" name="_csrf" value="${csrf}"><button class="btn v-btn-gold ${cls}">${label}</button></form>`
+    : `<p class="bk-soon">Checkout opens soon. <a href="/contact">Ask us to notify you</a>.</p>`;
+%>
+<section class="g-hero bk-hero">
+  <div class="wrap g-grid">
+    <div>
+      <p class="eyebrow v-eyebrow-gold">PDF e-book · GMAT Focus Edition · 2026–2027</p>
+      <h1 class="g-h1">GMAT Quant <em class="serif">Mastery</em></h1>
+      <p class="g-lead">The complete GMAT Quant prep book. Learn each concept, watch a tutor solve it step by step, then prove you've got it on a question of your own. Finish with four full mock exams.</p>
+      <ul class="v-checks">
+        <li><%- include('partials/icon', { name: 'check' }) %>16 lessons covering every GMAT Focus Quant topic</li>
+        <li><%- include('partials/icon', { name: 'check' }) %>338 original questions, every one with a full explanation</li>
+        <li><%- include('partials/icon', { name: 'check' }) %>4 full mock exams: 21 questions, 45 minutes, with a score guide</li>
+        <li><%- include('partials/icon', { name: 'check' }) %>Instant download, personalized with your email</li>
+      </ul>
+      <div class="bk-price">
+        <div><span class="bk-amt"><%= price %></span><span class="bk-once">one-time · instant PDF</span></div>
+        <%- buy('btn-lg', 'Buy the book · ' + price) %>
+      </div>
+      <p class="v-micro">Secure checkout by Stripe · Read on any device or print it · <a class="v-link-light" href="/downloads/gmat-quant-mastery-sample.pdf" download>Read a free 10-page sample</a></p>
+      <% if (canceled) { %><p class="v-micro">Checkout canceled. No payment was taken.</p><% } %>
+    </div>
+    <div class="g-right">
+      <div class="book" aria-hidden="true">
+        <div class="book-cover bk-cover">
+          <span class="book-brand"><%- include('partials/mark', { m: '#ffffff' }) %><b>MZB</b> ACADEMY</span>
+          <span class="book-k">GMAT Focus · 2026–2027</span>
+          <span class="book-t">GMAT Quant<br><em>Mastery</em></span>
+          <span class="book-s">16 lessons · 338 questions · 4 mock exams</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="v-section">
+  <div class="wrap">
+    <div class="v-stats bk-stats">
+      <div><span class="v-stat">16</span><span>lessons</span></div>
+      <div><span class="v-stat">338</span><span>original questions</span></div>
+      <div><span class="v-stat">4</span><span>full mock exams</span></div>
+      <div><span class="v-stat">121</span><span>pages</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="v-section v-ivory">
+  <div class="wrap">
+    <div class="v-head">
+      <p class="eyebrow">The method</p>
+      <h2 class="v-h2">Learn it. Watch it. <em class="serif">Try it yourself.</em></h2>
+      <p class="v-sub">Every lesson follows the five steps we use in our live classes, so you never just read: you practice each idea right after you learn it.</p>
+    </div>
+    <ol class="bk-steps">
+      <li><span>1</span><b>Learn</b><p>Plain-English explanation of the concept, with the formulas that matter.</p></li>
+      <li><span>2</span><b>Watch</b><p>A worked example solved step by step, with a tutor tip and the trap to avoid.</p></li>
+      <li><span>3</span><b>Try</b><p>A matching "Your Turn" question to prove you can do it on your own.</p></li>
+      <li><span>4</span><b>Practice</b><p>A 10-question timed practice set at the end of every chapter.</p></li>
+      <li><span>5</span><b>Test</b><p>Four full 21-question mock exams under real timing, with a score guide.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="v-section">
+  <div class="wrap v-split">
+    <div>
+      <p class="eyebrow">Look inside</p>
+      <h2 class="v-h2">Real pages from <em class="serif">the book.</em></h2>
+      <p class="v-sub">Each concept is followed by a worked example and a "Your Turn" question. Answers and full explanations for every question are at the back, so you can check your work without spoiling the next question.</p>
+      <ul class="v-checks v-checks-dark">
+        <li><%- include('partials/icon', { name: 'check' }) %>Original questions written for the GMAT Focus Edition (no geometry, no Data Sufficiency)</li>
+        <li><%- include('partials/icon', { name: 'check' }) %>Every answer checked, every explanation written by a tutor</li>
+        <li><%- include('partials/icon', { name: 'check' }) %>4-week and 8-week study plans included</li>
+      </ul>
+      <a class="v-step-link" href="/downloads/gmat-quant-mastery-sample.pdf" download>Download the free sample (Chapter 5: Percents) →</a>
+    </div>
+    <div class="bk-previews">
+      <img src="/brand/book-preview-lesson.jpg" alt="A lesson page with a worked example and a Your Turn question" width="620" height="802" loading="lazy">
+      <img src="/brand/book-preview-mock.jpg" alt="The first page of Mock Exam 1" width="620" height="802" loading="lazy">
+    </div>
+  </div>
+</section>
+
+<section class="v-section v-dark">
+  <div class="wrap">
+    <div class="v-head">
+      <p class="eyebrow v-eyebrow-gold">What's inside</p>
+      <h2 class="v-h2">Every GMAT Quant topic, <em class="serif">in the right order.</em></h2>
+    </div>
+    <div class="bk-toc">
+      <% let n = 0; toc.forEach(([part, chapters]) => { %>
+      <div class="bk-part"><p class="bk-part-h"><%= part %></p><ol>
+        <% chapters.forEach(c => { n++; %><li><span><%= n %></span><%= c %></li><% }) %>
+      </ol></div>
+      <% }) %>
+      <div class="bk-part"><p class="bk-part-h">Part VI · Test and review</p><ol>
+        <li><span>M1–4</span>Four full mock exams (21 questions, 45 minutes each)</li>
+        <li><span>A–C</span>Answers and full explanations for all 338 questions</li>
+        <li><span>★</span>Score guide, error-log method and study plans</li>
+      </ol></div>
+    </div>
+  </div>
+</section>
+
+<section class="v-section">
+  <div class="wrap v-faq">
+    <div class="v-faq-side">
+      <p class="eyebrow">Questions</p>
+      <h2 class="v-h2">About the <em class="serif">book</em></h2>
+      <div class="bk-price bk-price-side">
+        <div><span class="bk-amt"><%= price %></span><span class="bk-once">one-time · instant PDF</span></div>
+        <%- buy('btn-block', 'Buy the book') %>
+      </div>
+    </div>
+    <div class="v-faq-list">
+      <details><summary>How do I get the book?</summary><p>Right after checkout you'll see a download button, and we email you the link too. Your copy is a PDF you can read on any phone, tablet or computer, or print.</p></details>
+      <details><summary>Why is my email printed on the pages?</summary><p>Each copy is personalized for its buyer, with your email and order number on every page. It keeps the book affordable by discouraging sharing. Please don't share your copy.</p></details>
+      <details><summary>Is it up to date for the GMAT Focus Edition?</summary><p>Yes. It covers the current Quantitative Reasoning section: 21 problem-solving questions in 45 minutes, no calculator. Plane geometry and Data Sufficiency, which are no longer in Quant, are not included.</p></details>
+      <details><summary>Are the mock exams like the real test?</summary><p>They match the format, timing, topic mix and question style of GMAT Focus Quant. The real exam is computer-adaptive, so the score guide in the book is a practice estimate, not an official score.</p></details>
+      <details><summary>Do I need to buy anything else?</summary><p>No. The book is complete on its own. If you want live coaching, our free 1-on-1 call and 4-week bootcamp follow the same sequence of lessons.</p></details>
+      <details><summary>I lost my download link.</summary><p>If you have an account with the same email, the book is in your dashboard. Otherwise, email <a href="mailto:<%= site.contactEmail %>"><%= site.contactEmail %></a> from the email you used at checkout.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="v-final">
+  <div class="wrap v-final-inner">
+    <h2>Self-study with the book. <em class="serif">Add a coach when you're ready.</em></h2>
+    <p>Get your free GMAT score plan, then book a free 1-on-1 call with your tutor.</p>
+    <div class="v-cta-row v-center"><a class="btn v-btn-navy" href="/plan">Get my free score plan</a></div>
+  </div>
+</section>
+<%- include('partials/footer') %>
