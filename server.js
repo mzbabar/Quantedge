@@ -644,6 +644,27 @@ app.post('/admin/sessions/clear', requireAuth, requireAdmin, wrap(async (req, re
   const all = await db.all('bookings'); for (const b of all) await db.remove('bookings', b.id);
   flash(req, 'success', `Deleted ${all.length} free session requests.`); res.redirect('/admin#sessions');
 }));
+// Delete a student account and everything linked to it (never an admin account).
+async function deleteStudent(id) {
+  const u = await db.get('users', id);
+  if (!u || u.role === 'admin') return false;
+  for (const c of ['bookings', 'enrollments', 'questions', 'quiz_attempts', 'test_attempts']) {
+    for (const d of await db.where(c, 'userId', id)) await db.remove(c, d.id);
+  }
+  await db.remove('users', id);
+  return true;
+}
+app.post('/admin/student/:id/delete', requireAuth, requireAdmin, wrap(async (req, res) => {
+  const ok = await deleteStudent(req.params.id);
+  flash(req, ok ? 'success' : 'error', ok ? 'Student deleted.' : 'That account can\'t be deleted here.');
+  res.redirect('/admin#students');
+}));
+app.post('/admin/students/clear', requireAuth, requireAdmin, wrap(async (req, res) => {
+  if (req.body.confirm !== 'yes') { flash(req, 'error', 'Tick the confirmation box to delete all students.'); return res.redirect('/admin#students'); }
+  let n = 0;
+  for (const u of await db.all('users')) if (u.role !== 'admin' && await deleteStudent(u.id)) n++;
+  flash(req, 'success', `Deleted ${n} student accounts.`); res.redirect('/admin#students');
+}));
 app.post('/admin/lead/:id/delete', requireAuth, requireAdmin, wrap(async (req, res) => {
   await db.remove('leads', req.params.id); flash(req, 'success', 'Lead deleted.'); res.redirect('/admin#leads');
 }));
