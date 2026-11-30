@@ -3,8 +3,8 @@
 // Env vars (Vercel → Settings → Environment Variables):
 //   STRIPE_SECRET_KEY      sk_live_… (or sk_test_… while testing)            required to sell
 //   STRIPE_WEBHOOK_SECRET  whsec_… from Stripe → Developers → Webhooks         recommended
-//   BOOK_PRICE_CENTS       price in cents (default 3900 = $39)
-//   BOOK_MAX_DOWNLOADS     downloads allowed per order (default 25)
+//   BOOK_PRICE             price in US dollars, e.g. 39 or 29.99 (default 39). Change it in Vercel and redeploy.
+//   BOOK_MAX_DOWNLOADS     downloads allowed per order (default 2)
 //
 // The master PDF lives in /private (never served publicly). Every download is stamped on every page with
 // the buyer's email and order number, plus a faint diagonal watermark, then streamed to the buyer.
@@ -14,8 +14,15 @@ const crypto = require('crypto');
 const { PDFDocument, StandardFonts, rgb, degrees } = require('pdf-lib');
 const db = require('./db');
 
-const PRICE = parseInt(process.env.BOOK_PRICE_CENTS || '3900', 10);
-const MAX_DL = parseInt(process.env.BOOK_MAX_DOWNLOADS || '25', 10);
+// Price in cents, from BOOK_PRICE (dollars). Invalid values fall back to $39 so checkout never breaks.
+const PRICE = (() => {
+  const raw = String(process.env.BOOK_PRICE || '').replace(/[$,\s]/g, '');
+  if (/^\d+(\.\d{1,2})?$/.test(raw) && parseFloat(raw) >= 1) return Math.round(parseFloat(raw) * 100);
+  if (raw) console.error(`BOOK_PRICE "${process.env.BOOK_PRICE}" is not a valid dollar amount; using $39.`);
+  return 3900;
+})();
+const MAX_DL = Math.max(1, parseInt(process.env.BOOK_MAX_DOWNLOADS || '2', 10) || 2);
+const FINAL_SALE = `Digital product: all sales are final and non-refundable. Your personalized PDF can be downloaded ${MAX_DL} times.`;
 const SECRET = process.env.SESSION_SECRET || 'dev-only-secret-change-me';
 const TITLE = 'GMAT Quant Mastery';
 const priceLabel = () => '$' + (PRICE % 100 ? (PRICE / 100).toFixed(2) : PRICE / 100);
@@ -48,6 +55,7 @@ async function createCheckout({ base, email, userId }) {
     customer_email: email || undefined,
     customer_creation: 'if_required',
     allow_promotion_codes: 'true',
+    custom_text: { submit: { message: FINAL_SALE } },
     success_url: `${base}/book/success?session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${base}/book?canceled=1`,
     metadata: { product: 'gmat-quant-mastery', userId: userId || '' },
@@ -122,4 +130,4 @@ async function watermarked(order) {
   return Buffer.from(await doc.save({ useObjectStreams: true }));
 }
 
-module.exports = { enabled, PRICE, priceLabel, MAX_DL, TITLE, createCheckout, getSession, verifyWebhook, fulfill, watermarked, downloadPath, validSig };
+module.exports = { enabled, PRICE, priceLabel, MAX_DL, FINAL_SALE, TITLE, createCheckout, getSession, verifyWebhook, fulfill, watermarked, downloadPath, validSig };

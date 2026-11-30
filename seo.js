@@ -56,7 +56,7 @@ const PAGES = {
   },
 };
 // Anything under these paths is private or thin, so it's kept out of search and AI indexes.
-const PRIVATE = ['/book/success', '/book/download/', '/guide/thanks', '/plan/', '/admin', '/dashboard', '/login', '/register', '/free', '/practice-test/', '/quiz/', '/enroll', '/questions', '/free-session', '/logout'];
+const PRIVATE = ['/book/sample', '/gate', '/book/success', '/book/download/', '/guide/thanks', '/plan/', '/admin', '/dashboard', '/login', '/register', '/free', '/practice-test/', '/quiz/', '/enroll', '/questions', '/free-session', '/logout'];
 const isPrivate = (p) => PRIVATE.some(x => (x.endsWith('/') ? p.startsWith(x) : p === x || p.startsWith(x + '/')));
 
 function baseUrl(req) {
@@ -84,7 +84,7 @@ function pageLd(path, base, site) {
       '@type': 'Book', '@id': `${base}/book#book`, name: 'GMAT Quant Mastery', bookFormat: 'https://schema.org/EBook', inLanguage: 'en', numberOfPages: 121,
       author: org, publisher: org, url: `${base}/book`, image: `${base}/brand/og-image.png`,
       description: 'A complete GMAT Focus Quantitative Reasoning prep book: 16 lessons, 338 original questions with full solutions, and 4 full mock exams.',
-      offers: { '@type': 'Offer', price: String((parseInt(process.env.BOOK_PRICE_CENTS || '3900', 10) / 100).toFixed(2)), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: `${base}/book` },
+      offers: { '@type': 'Offer', price: (require('./book').PRICE / 100).toFixed(2), priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: `${base}/book` },
     });
   }
   if (path === '/') {
@@ -178,7 +178,7 @@ function routes(app, site) {
 - [Free GMAT Quant score check](${base}/quiz): 12 timed questions with a practice score range, weak topics and step-by-step solutions. No sign-up.
 - [Get your GMAT score plan](${base}/plan): a 2-minute quiz that shows the Quant score to aim for and a step-by-step plan.
 - [Free GMAT Quant Playbook (PDF)](${base}/guide): a self-study guide with a pacing plan, core concepts and a 2-week study plan.
-- [GMAT Quant Mastery (PDF book)](${base}/book): 16 lessons with worked solutions, 338 original questions and 4 full mock exams, $39.
+- [GMAT Quant Mastery (PDF book)](${base}/book): 16 lessons with worked solutions, 338 original questions and 4 full mock exams, ${require('./book').priceLabel()}.
 - [Book a free 1-on-1 Zoom session](${base}/free): During your free class, you'll get the option to set up your bootcamp sessions.
 
 ## GMAT Quant facts (GMAT Focus Edition)

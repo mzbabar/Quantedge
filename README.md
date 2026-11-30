@@ -92,8 +92,13 @@ Emails to students (reply-to = support@): welcome, score plan, Playbook link, fr
 - Email verification: new students get a "Confirm your email" link (expires in 48 h). Free-call booking and bootcamp registration unlock after confirming; the "New account" alert to training@ is sent only after confirmation. Accounts created before this change count as confirmed. Requires RESEND_API_KEY.
 
 ## GMAT Quant Mastery e-book (Stripe)
-- Sales page `/book`; free sample `/downloads/gmat-quant-mastery-sample.pdf`; master PDF in `/private` (never public).
-- Checkout: Stripe Checkout (guest). Each download is watermarked on every page with the buyer's email + order number (pdf-lib), max 25 downloads per order.
-- Env vars: `STRIPE_SECRET_KEY` (required), `STRIPE_WEBHOOK_SECRET` (recommended), optional `BOOK_PRICE_CENTS` (default 3900) and `BOOK_MAX_DOWNLOADS` (default 25).
+- Sales page `/book`; free sample at `/book/sample` (name + email required; PDF in `/private`, emailed as a signed link); master PDF in `/private` (never public).
+- Checkout: Stripe Checkout (guest). Each download is watermarked on every page with the buyer's email + order number (pdf-lib), max 2 downloads per order (emailed links open a page with a Download button, so email scanners can't use them up).
+- Env vars: `STRIPE_SECRET_KEY` (required), `STRIPE_WEBHOOK_SECRET` (recommended), `BOOK_PRICE` in dollars (e.g. `39` or `29.99`, default 39; redeploy after changing) and `BOOK_MAX_DOWNLOADS` (default 2).
+- All sales final: shown on /book (required checkbox), on Stripe's checkout page, and in the Terms.
 - Stripe webhook: Dashboard → Developers → Webhooks → Add endpoint `https://YOUR-DOMAIN/stripe/webhook`, events `checkout.session.completed` and `checkout.session.async_payment_succeeded`; copy the signing secret into `STRIPE_WEBHOOK_SECRET`.
 - Admin `/admin#orders`: sales total, downloads, resend link, revoke/restore. Buyers with an account (same email) see the book in their dashboard.
+
+
+## Name + email gate
+- `/book/sample` and the `/quiz` score check ask for name and email first (bot check + email-domain check). Each submission is saved as a lead (Leads table in /admin: "Book sample" / "Score check", with the quiz result) and training@ is notified. The full practice test requires a free account.

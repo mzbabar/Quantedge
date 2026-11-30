@@ -70,8 +70,10 @@
     </div>
 
     <div class="kpis">
-      <div class="kpi"><span class="num"><%= leads.filter(l => l.type !== 'guide').length %></span>score-plan leads</div>
+      <div class="kpi"><span class="num"><%= leads.filter(l => !l.type || l.type === 'plan').length %></span>score-plan leads</div>
       <div class="kpi"><span class="num"><%= leads.filter(l => l.type === 'guide').length %></span>Playbook downloads</div>
+      <div class="kpi"><span class="num"><%= leads.filter(l => l.type === 'sample').length %></span>book-sample leads</div>
+      <div class="kpi"><span class="num"><%= leads.filter(l => l.type === 'quiz').length %></span>score-check leads</div>
       <div class="kpi"><span class="num"><%= testAttempts.length %></span>practice tests taken</div>
       <div class="kpi"><span class="num"><%= quizAttempts.length %></span>score checks taken</div>
       <div class="kpi"><span class="num"><%= students.length %></span>students<% const unconf = students.filter(x => x.emailVerified === false).length; if (unconf) { %> <span class="small muted">(<%= unconf %> haven't confirmed email)</span><% } %></div>
@@ -177,6 +179,7 @@
           <td><%= fmt(o.createdAt) %></td><td><%= o.email %><% if (o.name) { %><br><span class="small muted"><%= o.name %></span><% } %></td>
           <td>$<%= ((o.amount || 0) / 100).toFixed(2) %></td><td><%= o.downloads || 0 %></td><td><%= o.status %></td>
           <td class="order-actions">
+            <% if (o.downloads) { %><form method="post" action="/admin/order/<%= o.id %>/reset" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm">Reset downloads</button></form><% } %>
             <form method="post" action="/admin/order/<%= o.id %>/resend" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm">Resend link</button></form>
             <form method="post" action="/admin/order/<%= o.id %>/status" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="status" value="<%= o.status === 'paid' ? 'revoked' : 'paid' %>"><button class="btn btn-sm <%= o.status === 'paid' ? 'btn-danger' : '' %>"><%= o.status === 'paid' ? 'Revoke' : 'Restore' %></button></form>
           </td></tr><% }) %>
@@ -185,17 +188,17 @@
     </div>
 
     <div class="card" id="leads">
-      <h2>Leads: score plans &amp; Playbook downloads</h2>
-      <p class="small muted">People who took the 2-minute score plan or downloaded the free Playbook. Follow up about the free call. Emails are for following up about the free session; only email marketing tips to people marked ✓ for consent.</p>
+      <h2>Leads: everyone who gave their name and email</h2>
+      <p class="small muted">Score plans, Playbook downloads, book-sample requests and score-check takers. Follow up about the free call. Emails are for following up about the free session; only email marketing tips to people marked ✓ for consent.</p>
       <% if (!leads.length) { %><p class="muted">None yet.</p><% } else { %>
       <div class="table-wrap"><table>
-        <tr><th>Delete</th><th>Date</th><th>Source</th><th>Name</th><th>Email</th><th>Goal</th><th>Quant now</th><th>Test date</th><th>Challenge</th><th>Tips ok</th><th>Status</th></tr>
-        <% leads.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).forEach(l => { const a = l.answers || {}; const isGuide = l.type === 'guide'; %>
+        <tr><th>Delete</th><th>Date</th><th>Source</th><th>Name</th><th>Email</th><th>Goal / result</th><th>Quant now</th><th>Test date</th><th>Challenge</th><th>Tips ok</th><th>Status</th></tr>
+        <% leads.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).forEach(l => { const a = l.answers || {}; const isPlan = !l.type || l.type === 'plan'; const SRC = { plan: 'Score plan', guide: 'Playbook', sample: 'Book sample', quiz: 'Score check' }; %>
         <tr>
           <td><details class="del"><summary>Delete</summary><form method="post" action="/admin/lead/<%= l.id %>/delete" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger">Yes, delete</button></form></details></td>
-          <td><%= fmt(l.createdAt) %></td><td><span class="tag"><%= isGuide ? 'Playbook' : 'Score plan' %></span></td>
-          <td><% if (isGuide) { %><%= l.name %><% } else { %><a href="/plan/<%= l.id %>"><%= l.name %></a><% } %></td><td><%= l.email %></td>
-          <td><%= planLabel('target', a.target) || '—' %></td><td><%= planLabel('level', a.level) || '—' %></td><td><%= planLabel('date', a.date) || '—' %></td><td><%= planLabel('struggle', a.struggle) || '—' %></td>
+          <td><%= fmt(l.createdAt) %></td><td><span class="tag"><%= SRC[l.type || 'plan'] || l.type %></span></td>
+          <td><% if (isPlan) { %><a href="/plan/<%= l.id %>"><%= l.name %></a><% } else { %><%= l.name %><% } %></td><td><%= l.email %></td>
+          <td><%= l.quizScore ? l.quizScore + ' correct (Q' + l.quizBand + ')' : (planLabel('target', a.target) || '—') %></td><td><%= planLabel('level', a.level) || '—' %></td><td><%= planLabel('date', a.date) || '—' %></td><td><%= planLabel('struggle', a.struggle) || '—' %></td>
           <td><%= l.consent ? '✓' : '—' %></td>
           <td><form method="post" action="/admin/lead/<%= l.id %>" class="inline lead-status"><input type="hidden" name="_csrf" value="<%= csrf %>">
             <select name="status"><% ['new', 'contacted', 'booked', 'enrolled', 'not a fit'].forEach(o => { %><option <%= (l.status || 'new') === o ? 'selected' : '' %>><%= o %></option><% }) %></select>

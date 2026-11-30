@@ -1,0 +1,26 @@
+<%- include('partials/header') %>
+<section class="g-hero">
+  <div class="wrap g-grid">
+    <div>
+      <p class="eyebrow v-eyebrow-gold"><%= gate.kicker %></p>
+      <h1 class="g-h1"><%- gate.heading %></h1>
+      <p class="g-lead"><%= gate.lead %></p>
+      <ul class="v-checks">
+        <% gate.points.forEach(pt => { %><li><%- include('partials/icon', { name: 'check' }) %><%= pt %></li><% }) %>
+      </ul>
+    </div>
+    <form method="post" action="/gate" class="g-form">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <input type="hidden" name="purpose" value="<%= gate.purpose %>">
+      <h2><%= gate.formTitle %></h2>
+      <% if (error) { %><div class="flash flash-error"><%= error %></div><% } %>
+      <label class="plan-field">Name<input name="name" maxlength="100" autocomplete="name" value="<%= form.name || '' %>" required></label>
+      <label class="plan-field">Email<input type="email" name="email" autocomplete="email" value="<%= form.email || '' %>" required></label>
+      <label class="consent"><input type="checkbox" name="consent" value="yes" <%= form.consent ? 'checked' : '' %>> Also send me occasional GMAT Quant tips. Unsubscribe any time.</label>
+      <%- include('partials/botcheck') %>
+      <button class="btn v-btn-gold btn-block"><%= gate.button %></button>
+      <p class="small muted center">Free. No payment details. <a href="/privacy">Privacy</a></p>
+    </form>
+  </div>
+</section>
+<%- include('partials/footer') %>

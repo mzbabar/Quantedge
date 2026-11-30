@@ -1,7 +1,7 @@
 <%- include('partials/header') %>
 <%
   const buy = (cls, label) => enabled
-    ? `<form method="post" action="/book/checkout" class="bk-buy"><input type="hidden" name="_csrf" value="${csrf}"><button class="btn v-btn-gold ${cls}">${label}</button></form>`
+    ? `<form method="post" action="/book/checkout" class="bk-buy"><input type="hidden" name="_csrf" value="${csrf}"><button class="btn v-btn-gold ${cls}">${label}</button><label class="bk-agree"><input type="checkbox" name="agree" value="yes" required> I understand this is a digital download and all sales are final (no refunds).</label></form>`
     : `<p class="bk-soon">Checkout opens soon. <a href="/contact">Ask us to notify you</a>.</p>`;
 %>
 <section class="g-hero bk-hero">
@@ -16,11 +16,11 @@
         <li><%- include('partials/icon', { name: 'check' }) %>4 full mock exams: 21 questions, 45 minutes, with a score guide</li>
         <li><%- include('partials/icon', { name: 'check' }) %>Instant download, personalized with your email</li>
       </ul>
-      <div class="bk-price">
+      <div class="bk-price" id="buy">
         <div><span class="bk-amt"><%= price %></span><span class="bk-once">one-time · instant PDF</span></div>
         <%- buy('btn-lg', 'Buy the book · ' + price) %>
       </div>
-      <p class="v-micro">Secure checkout by Stripe · Read on any device or print it · <a class="v-link-light" href="/downloads/gmat-quant-mastery-sample.pdf" download>Read a free 10-page sample</a></p>
+      <p class="v-micro">Secure checkout by Stripe · All sales final · <%= maxDl %> downloads per purchase · <a class="v-link-light" href="/book/sample">Read the free 10-page sample first</a></p>
       <% if (canceled) { %><p class="v-micro">Checkout canceled. No payment was taken.</p><% } %>
     </div>
     <div class="g-right">
@@ -75,7 +75,7 @@
         <li><%- include('partials/icon', { name: 'check' }) %>Every answer checked, every explanation written by a tutor</li>
         <li><%- include('partials/icon', { name: 'check' }) %>4-week and 8-week study plans included</li>
       </ul>
-      <a class="v-step-link" href="/downloads/gmat-quant-mastery-sample.pdf" download>Download the free sample (Chapter 5: Percents) →</a>
+      <a class="v-step-link" href="/book/sample">Download the free sample (Chapter 5: Percents) →</a>
     </div>
     <div class="bk-previews">
       <img src="/brand/book-preview-lesson.jpg" alt="A lesson page with a worked example and a Your Turn question" width="620" height="802" loading="lazy">
@@ -121,7 +121,8 @@
       <details><summary>Is it up to date for the GMAT Focus Edition?</summary><p>Yes. It covers the current Quantitative Reasoning section: 21 problem-solving questions in 45 minutes, no calculator. Plane geometry and Data Sufficiency, which are no longer in Quant, are not included.</p></details>
       <details><summary>Are the mock exams like the real test?</summary><p>They match the format, timing, topic mix and question style of GMAT Focus Quant. The real exam is computer-adaptive, so the score guide in the book is a practice estimate, not an official score.</p></details>
       <details><summary>Do I need to buy anything else?</summary><p>No. The book is complete on its own. If you want live coaching, our free 1-on-1 call and 4-week bootcamp follow the same sequence of lessons.</p></details>
-      <details><summary>I lost my download link.</summary><p>If you have an account with the same email, the book is in your dashboard. Otherwise, email <a href="mailto:<%= site.contactEmail %>"><%= site.contactEmail %></a> from the email you used at checkout.</p></details>
+      <details><summary>Can I get a refund?</summary><p>No. The book is a digital download delivered instantly, so all sales are final. Please read the free 10-page sample before you buy to make sure it's right for you.</p></details>
+      <details><summary>How many times can I download it?</summary><p><%= maxDl %> times. After downloading, save the PDF to your device and keep a backup. If you have an account with the same email, the download link is also in your dashboard. Need help? Email <a href="mailto:<%= site.contactEmail %>"><%= site.contactEmail %></a> from the email you used at checkout.</p></details>
     </div>
   </div>
 </section>

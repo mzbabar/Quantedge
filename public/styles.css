@@ -904,3 +904,7 @@ details.del-all summary { color: #B42318; }
 .order-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 @media (max-width: 900px) { .bk-steps { grid-template-columns: 1fr 1fr; } .bk-toc { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .bk-steps { grid-template-columns: 1fr; } .bk-previews img:last-child { transform: none; } }
+.bk-buy { display: grid; gap: 10px; }
+.bk-agree { display: flex; gap: 8px; align-items: flex-start; max-width: 320px; font-size: .84rem; line-height: 1.4; color: #C3CCDA; font-weight: 400; }
+.bk-agree input { width: 16px; height: 16px; margin-top: 2px; flex: none; }
+.bk-price-side .bk-agree { max-width: none; }

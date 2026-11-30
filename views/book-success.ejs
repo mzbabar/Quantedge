@@ -9,8 +9,8 @@
       <p class="eyebrow v-eyebrow-gold">Thank you<% if (order.name) { %>, <%= order.name.split(' ')[0] %><% } %>!</p>
       <h1 class="g-h1">Your book is <em class="serif">ready.</em></h1>
       <p class="g-lead">Your copy of GMAT Quant Mastery is personalized for <b><%= order.email %></b>. We've also emailed you this download link.</p>
-      <div class="v-cta-row v-center"><a class="btn v-btn-gold btn-lg" href="<%= link %>">Download my book (PDF)</a></div>
-      <p class="v-micro">You can download it up to <%= maxDl %> times. Save it to your device or print it.</p>
+      <form method="post" action="<%= link %>" class="v-cta-row v-center"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn v-btn-gold btn-lg">Download my book (PDF)</button></form>
+      <p class="v-micro">You can download it <%= maxDl %> times, so save the PDF to your device (and a backup).</p>
     <% } %>
   </div>
 </section>

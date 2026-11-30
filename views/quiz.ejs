@@ -41,15 +41,7 @@
       <div class="card quiz-submit">
         <h2 class="as-h3">Get your results</h2>
         <p class="muted">Unanswered questions count as wrong, just like on test day.</p>
-        <% if (!user) { %>
-        <div class="row2">
-          <label>First name <span class="muted">(optional)</span><input name="name" maxlength="100" autocomplete="given-name"></label>
-          <label>Email <span class="muted">(optional)</span><input type="email" name="email" autocomplete="email"></label>
-        </div>
-        <label class="consent"><input type="checkbox" name="consent" value="yes"> Email me my results and occasional GMAT Quant tips. You can unsubscribe any time.</label>
-        <% } else { %>
-        <p class="small">Your result will be saved to your dashboard.</p>
-        <% } %>
+        <% if (user) { %><p class="small">Your result will be saved to your dashboard.</p><% } %>
         <button class="btn btn-block">See my score &amp; solutions</button>
       </div>
     </form>

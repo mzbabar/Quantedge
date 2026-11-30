@@ -447,24 +447,25 @@ function estimateBand(correct) {
 }
 const quizLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false });
 
-app.get('/quiz', (req, res) => res.render('quiz', { title: 'Free Quant score check', questions: QUIZ }));
+app.get('/quiz', (req, res) => gateOk(req) ? res.render('quiz', { title: 'Free Quant score check', questions: QUIZ }) : renderGate(res, 'quiz'));
 
 app.post('/quiz', quizLimiter, wrap(async (req, res) => {
+  if (!gateOk(req)) return res.redirect('/quiz');
   const answers = QUIZ.map(q => {
     const v = parseInt(req.body[q.id], 10);
     return Number.isInteger(v) && v >= 0 && v < q.choices.length ? v : null;
   });
   const correct = answers.filter((a, i) => a === QUIZ[i].answer).length;
   const seconds = Math.min(Math.max(parseInt(req.body.elapsed, 10) || 0, 0), 4 * 3600);
-  const consent = req.body.consent === 'yes';
-  const email = consent && isEmail(clean(req.body.email, 200)) ? clean(req.body.email, 200).toLowerCase() : '';
+  const who = gateInfo(req);
   const attempt = await db.insert('quiz_attempts', {
     id: db.id(), userId: req.user ? req.user.id : null,
-    name: email ? clean(req.body.name, 100) : '', email,
+    name: who.name || '', email: who.email || '', leadId: (req.session.gate && req.session.gate.leadId) || null,
     answers, correct, total: QUIZ.length, seconds, band: estimateBand(correct),
     missedTopics: QUIZ.filter((q, i) => answers[i] !== q.answer).map(q => q.concept),
     createdAt: db.now(),
   });
+  if (attempt.leadId) await db.update('leads', attempt.leadId, { quizScore: `${correct}/${QUIZ.length}`, quizBand: `${attempt.band.low}–${attempt.band.high}` });
   res.redirect(`/quiz/result/${attempt.id}`);
 }));
 
@@ -483,7 +484,7 @@ app.get('/dashboard', requireAuth, wrap(async (req, res) => {
   const posts = (await db.all('posts')).filter(p => p.audience === 'all' || (p.audience === 'bootcamp' && active));
   const questions = await db.where('questions', 'userId', req.user.id);
   const [lastQuiz] = await db.where('quiz_attempts', 'userId', req.user.id);
-  const myPlanLead = (await db.where('leads', 'email', req.user.email)).find(l => l.type !== 'guide' && l.answers && l.answers.target);
+  const myPlanLead = (await db.where('leads', 'email', req.user.email)).find(l => (!l.type || l.type === 'plan') && l.answers && l.answers.target);
   const myPlan = myPlanLead ? { id: myPlanLead.id, ...QUALIFY.plan(myPlanLead.answers, null) } : null;
   const tests = (await db.where('test_attempts', 'userId', req.user.id)).filter(t => t.status === 'completed');
   const myBook = (await db.where('orders', 'email', req.user.email)).find(o => o.status === 'paid');
@@ -547,7 +548,7 @@ async function afterPurchase(req, order, live) {
   const amount = '$' + (order.amount / 100).toFixed(2);
   await Promise.all([
     MAIL.toStudent(order.email, `Your copy of ${BOOK.TITLE}`, 'Your book is ready', [
-      `Thank you for buying ${BOOK.TITLE}. Your copy is personalized with your email address, and you can download it from the link below (up to ${BOOK.MAX_DL} times).`,
+      `Thank you for buying ${BOOK.TITLE}. Your copy is personalized with your email address. Use the link below to download it; you can download it ${BOOK.MAX_DL} times, so save the PDF somewhere safe.`,
       'Start with "How to use this book" and Chapter 1, keep an error log, and take Mock Exam 1 after Chapter 8.',
       `Want a coach? Get your free GMAT score plan and book a free 1-on-1 call: ${base}/plan`],
       { url: link, label: 'Download my book (PDF)' }),
@@ -555,9 +556,10 @@ async function afterPurchase(req, order, live) {
     live ? LIVE.action(req, 'purchase', '/book', `Bought ${BOOK.TITLE} (${amount})`) : null,
   ]);
 }
-app.get('/book', (req, res) => res.render('book', { title: BOOK.TITLE, price: BOOK.priceLabel(), enabled: BOOK.enabled(), canceled: req.query.canceled === '1', toc: BOOK_TOC }));
+app.get('/book', (req, res) => res.render('book', { title: BOOK.TITLE, price: BOOK.priceLabel(), enabled: BOOK.enabled(), canceled: req.query.canceled === '1', toc: BOOK_TOC, maxDl: BOOK.MAX_DL }));
 app.post('/book/checkout', bookLimiter, wrap(async (req, res) => {
   if (!BOOK.enabled()) { flash(req, 'error', 'Checkout is not available yet. Please try again soon.'); return res.redirect('/book'); }
+  if (req.body.agree !== 'yes') { flash(req, 'error', 'Please tick the box to confirm you understand all sales are final.'); return res.redirect('/book#buy'); }
   await LIVE.action(req, 'checkout', '/book', 'Started checkout for the book');
   const url = await BOOK.createCheckout({ base: SEO.baseUrl(req), email: req.user ? req.user.email : '', userId: req.user ? req.user.id : '' });
   res.redirect(303, url);
@@ -570,17 +572,83 @@ app.get('/book/success', wrap(async (req, res) => {
   if (order && created) await afterPurchase(req, order, true);
   res.render('book-success', { title: 'Thank you', order, link: order ? BOOK.downloadPath(order) : null, maxDl: BOOK.MAX_DL, pending: !order });
 }));
-app.get('/book/download/:id/:sig', wrap(async (req, res, next) => {
+// The emailed link opens a page with a Download button (GET). Only the button (POST) counts as a download,
+// so email security scanners that open links automatically can't use up a buyer's downloads.
+async function loadOrder(req) {
   const { id, sig } = req.params;
-  if (!/^ord_[0-9a-f]{20}$/.test(id) || !BOOK.validSig(id, sig)) return next();
-  const order = await db.get('orders', id);
+  if (!/^ord_[0-9a-f]{20}$/.test(id) || !BOOK.validSig(id, sig)) return null;
+  return db.get('orders', id);
+}
+app.get('/book/download/:id/:sig', wrap(async (req, res, next) => {
+  const order = await loadOrder(req);
+  if (!order) return next();
+  res.set('X-Robots-Tag', 'noindex');
+  res.render('book-download', { title: 'Download your book', order, used: order.downloads || 0, max: BOOK.MAX_DL, action: req.originalUrl });
+}));
+app.post('/book/download/:id/:sig', bookLimiter, wrap(async (req, res, next) => {
+  const order = await loadOrder(req);
   if (!order) return next();
   if (order.status !== 'paid') return res.status(403).render('error', { title: 'Download unavailable', message: `This order is no longer active. Questions? Email ${SITE.contactEmail}.` });
-  if ((order.downloads || 0) >= BOOK.MAX_DL) return res.status(429).render('error', { title: 'Download limit reached', message: `This copy has been downloaded ${order.downloads} times. Email ${SITE.contactEmail} from ${order.email} and we'll help.` });
+  if ((order.downloads || 0) >= BOOK.MAX_DL) return res.status(429).render('error', { title: 'Download limit reached', message: `This copy has already been downloaded ${BOOK.MAX_DL} times. If you need help, email ${SITE.contactEmail} from ${order.email}.` });
   const pdf = await BOOK.watermarked(order);
-  await db.update('orders', id, { downloads: (order.downloads || 0) + 1, lastDownloadAt: db.now() });
+  await db.update('orders', order.id, { downloads: (order.downloads || 0) + 1, lastDownloadAt: db.now() });
   res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': 'attachment; filename="GMAT-Quant-Mastery-MZB-Academy.pdf"', 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' });
   res.send(pdf);
+}));
+
+// ---------- name + email gate (book sample, score check) ----------
+// Visitors give their name and email once per browser session; every submission is saved as a lead in /admin.
+const GATES = {
+  sample: { kicker: 'Free sample · GMAT Quant Mastery', heading: 'Read 10 pages of the book, <em class="serif">free.</em>',
+    lead: 'See exactly how the book teaches: the 5-step method, the full contents, and all of Chapter 5 (Percents) with worked examples and practice.',
+    points: ['How to use the book and the study plans', 'The full table of contents', 'Chapter 5: Percents, complete with examples and a practice set'],
+    formTitle: 'Where should we send your sample?', button: 'Get the free sample', next: '/book/sample/ready', label: 'Book sample' },
+  quiz: { kicker: 'Free · 12 questions · about 25 minutes', heading: 'Check your GMAT <em class="serif">Quant level.</em>',
+    lead: 'Twelve GMAT-style questions with a practice score range, your weak topics and step-by-step solutions.',
+    points: ['A practice score range on the 60–90 scale', 'The topics that cost you the most points', 'Step-by-step solutions for every question'],
+    formTitle: 'Where should we send your results?', button: 'Start the score check', next: '/quiz', label: 'Score check' },
+};
+const gateOk = (req) => !!(req.user || (req.session.gate && req.session.gate.email));
+const gateInfo = (req) => req.user ? { name: req.user.name, email: req.user.email } : (req.session.gate || {});
+const renderGate = (res, purpose, form = {}, error = null, status = 200) => res.status(status).render('gate', { title: GATES[purpose].formTitle, gate: { ...GATES[purpose], purpose }, form, error });
+const sampleSig = (id) => crypto.createHmac('sha256', process.env.SESSION_SECRET || 'dev-only-secret-change-me').update('sample:' + id).digest('hex').slice(0, 32);
+app.post('/gate', planLimiter, wrap(async (req, res) => {
+  const purpose = GATES[req.body.purpose] ? req.body.purpose : 'quiz';
+  const form = { name: clean(req.body.name, 100), email: clean(req.body.email, 200).toLowerCase(), consent: req.body.consent === 'yes' };
+  let error = null;
+  if (await blockBot(req, GATES[purpose].label)) error = BOT.MESSAGE;
+  else if (!form.name) error = 'Please enter your name.';
+  else if (!isEmail(form.email)) error = 'Please enter a valid email.';
+  else if (!(await VERIFY.domainOk(form.email))) error = VERIFY.BAD_DOMAIN;
+  if (error) return renderGate(res, purpose, form, error, 400);
+  const lead = await db.insert('leads', { id: db.id(), type: purpose, userId: null, name: form.name, email: form.email, consent: form.consent,
+    answers: {}, source: clean(req.session.src, 20), status: 'new', createdAt: db.now() });
+  req.session.gate = { name: form.name, email: form.email, leadId: lead.id };
+  const base = SEO.baseUrl(req);
+  await Promise.all([
+    MAIL.notify(`${GATES[purpose].label}: ${form.name}`, [['Name', form.name], ['Email', form.email], ['Wants', GATES[purpose].label], ['Tips consent', form.consent ? 'Yes' : 'No'], ['Source', lead.source]], { replyTo: form.email, link: `${base}/admin#leads` }),
+    purpose === 'sample' ? MAIL.toStudent(form.email, 'Your free sample of GMAT Quant Mastery', `Here's your sample, ${form.name.split(' ')[0]}`, [
+      '10 pages of GMAT Quant Mastery: how the book works, the full contents, and all of Chapter 5 (Percents) with worked examples and a practice set.',
+      `Ready for the full book (16 lessons, 338 questions, 4 mock exams)? ${base}/book`],
+      { url: `${base}/book/sample/${lead.id}/${sampleSig(lead.id)}`, label: 'Download the free sample' }) : null,
+    LIVE.action(req, purpose === 'sample' ? 'sample' : 'gate', req.path, `${GATES[purpose].label}: gave name and email`),
+  ]);
+  res.redirect(GATES[purpose].next);
+}));
+const sendSample = (res) => {
+  res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': 'attachment; filename="GMAT-Quant-Mastery-Free-Sample.pdf"', 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' });
+  res.send(fs.readFileSync(path.join(__dirname, 'private', 'gmat-quant-mastery-sample.pdf')));
+};
+app.get('/book/sample', (req, res) => gateOk(req) ? res.redirect('/book/sample/ready') : renderGate(res, 'sample'));
+app.get('/book/sample/ready', (req, res) => gateOk(req) ? res.render('sample-ready', { title: 'Your free sample', file: '/book/sample/file' }) : res.redirect('/book/sample'));
+app.get('/book/sample/file', (req, res) => gateOk(req) ? sendSample(res) : res.redirect('/book/sample'));
+app.get('/book/sample/:id/:sig', wrap(async (req, res, next) => { // link from the sample email
+  const { id, sig } = req.params; const e = sampleSig(id);
+  if (!/^[0-9a-f-]{36}$/.test(id) || sig.length !== e.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(e))) return next();
+  const lead = await db.get('leads', id);
+  if (!lead) return next();
+  if (!req.session.gate) req.session.gate = { name: lead.name, email: lead.email, leadId: lead.id };
+  sendSample(res);
 }));
 
 // ---------- contact us (emails support@mzbacademy.com) ----------
@@ -646,6 +714,10 @@ app.post('/admin/order/:id/resend', requireAuth, requireAdmin, wrap(async (req, 
     flash(req, 'success', `Download link re-sent to ${order.email}.`);
   }
   res.redirect('/admin#orders');
+}));
+app.post('/admin/order/:id/reset', requireAuth, requireAdmin, wrap(async (req, res) => {
+  await db.update('orders', req.params.id, { downloads: 0 });
+  flash(req, 'success', 'Download count reset.'); res.redirect('/admin#orders');
 }));
 app.post('/admin/order/:id/status', requireAuth, requireAdmin, wrap(async (req, res) => {
   if (['paid', 'revoked'].includes(req.body.status)) await db.update('orders', req.params.id, { status: req.body.status });
