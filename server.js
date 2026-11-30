@@ -11,11 +11,13 @@ const db = require('./db');
 const QUIZ = require('./quiz-data');
 const TEST = require('./test-data');
 const SEO = require('./seo');
+const LEARN_ARTICLES = require('./learn').ARTICLES;
 const MAIL = require('./mailer');
 const LIVE = require('./live');
 const BOT = require('./botcheck');
 const VERIFY = require('./verify');
 const BOOK = require('./book');
+const PEOPLE = require('./people');
 const SAMPLES = require('./samples-data');
 const PROOF = require('./proof');
 const QUALIFY = require('./qualify');
@@ -94,7 +96,7 @@ async function blockBot(req, form) {
   return true;
 }
 const flash = (req, type, msg) => { req.session.flash = { type, msg }; };
-const login = (req, user) => { req.session = { uid: user.id, csrf: crypto.randomBytes(24).toString('hex'), vid: req.session && req.session.vid }; }; // keeps the anonymous visit id so live activity follows one visitor
+const login = (req, user) => { req.session = { uid: user.id, csrf: crypto.randomBytes(24).toString('hex'), vid: req.session && req.session.vid, who: req.session && req.session.who }; }; // keeps the anonymous visit id so live activity follows one visitor
 
 app.use(wrap(async (req, res, next) => {
   if (!req.session.csrf) req.session.csrf = crypto.randomBytes(24).toString('hex');
@@ -102,12 +104,14 @@ app.use(wrap(async (req, res, next) => {
   res.locals.user = req.user;
   res.locals.site = SITE;
   res.locals.inlineCss = INLINE_CSS;
+  res.locals.learnLinks = LEARN_ARTICLES;
   res.locals.flash = req.session.flash || null;
   req.session.flash = null;
   res.locals.csrf = req.session.csrf;
   res.locals.path = req.path;
   res.locals.verified = req.user ? VERIFY.isVerified(req.user) : true;
   res.locals.bookPrice = BOOK.priceLabel();
+  res.locals.known = req.user ? { name: req.user.name, email: req.user.email } : (req.session.who || {});
   res.locals.testDateMin = addDays(dayKey(), 1);
   res.locals.testDateMax = addDays(dayKey(), 730);
   next();
@@ -181,12 +185,13 @@ const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHea
 // ---------- public ----------
 app.get('/', wrap(async (req, res) => res.render('home', { title: 'GMAT Quant Coaching', faq: SEO.FAQ, samples: SAMPLES, proof: PROOF.view(await PROOF.getProof()) })));
 
+require('./learn').routes(app, SITE); // free GMAT Quant lessons, Markdown copies and /llms-full.txt
 app.get('/coaching', wrap(async (req, res) => res.render('coaching', { title: 'GMAT Quant coaching', proof: PROOF.view(await PROOF.getProof()), faq: SEO.FAQ })));
 app.get('/tools', (req, res) => res.render('tools', { title: 'Free GMAT Quant tools' }));
 
 app.get('/register', wrap(async (req, res) => {
   if (req.user) return res.redirect('/dashboard');
-  let form = {};
+  let form = { name: (req.session.who || {}).name || "", email: (req.session.who || {}).email || "" };
   if (/^[0-9a-f-]{36}$/.test(String(req.query.lead || ''))) { const l = await db.get('leads', req.query.lead); if (l) form = { name: l.name, email: l.email }; }
   res.render('register', { title: 'Create account', form, error: null, next: pickNext(req.query.next) });
 }));
@@ -221,6 +226,7 @@ app.post('/register', authLimiter, wrap(async (req, res) => {
     createdAt: db.now(),
   });
   login(req, user);
+  if (!isAdmin) await LIVE.identify(req, user.name, user.email);
   const first = user.name.split(' ')[0];
   await LIVE.action(req, 'signup', '/register', next === 'free' ? 'Created account to book a free call (email not yet confirmed)' : 'Created account (email not yet confirmed)');
   if (isAdmin) { flash(req, 'success', `Welcome, ${first}!`); return res.redirect('/admin'); }
@@ -285,6 +291,7 @@ app.post('/login', authLimiter, wrap(async (req, res) => {
   const isAdmin = ADMIN_EMAILS.includes(user.email) || user.role === 'admin';
   if (isAdmin && user.role !== 'admin') await db.update('users', user.id, { role: 'admin' });
   login(req, user);
+  if (!isAdmin) { await LIVE.identify(req, user.name, user.email); await LIVE.action(req, 'login', '/login', 'Logged in'); }
   res.redirect(NEXT[pickNext(req.body.next)] || (isAdmin ? '/admin' : '/dashboard'));
 }));
 app.post('/logout', (req, res) => { req.session = null; res.redirect('/'); });
@@ -388,6 +395,7 @@ app.post('/plan', planLimiter, wrap(async (req, res) => {
   if (error) return res.status(400).render('plan', { title: 'Get your GMAT study plan', questions: QUALIFY.QUESTIONS, error, form });
   const lead = await db.insert('leads', { id: db.id(), type: 'plan', userId: req.user ? req.user.id : null, name: form.name, email: form.email,
     consent: form.consent, answers, source: clean(req.session.src, 20), status: 'new', createdAt: db.now() });
+  await LIVE.identify(req, lead.name, lead.email);
   const base = SEO.baseUrl(req), pl = QUALIFY.plan(answers, null), L = QUALIFY.label;
   await Promise.all([
     MAIL.notify(`Study plan: ${lead.name} (goal ${pl.goalLabel})`, [['Name', lead.name], ['Email', lead.email], ['Goal', L('target', answers.target)], ['Programs', L('programs', answers.programs)],
@@ -424,6 +432,7 @@ app.post('/guide', planLimiter, wrap(async (req, res) => {
   if (!form.name || !isEmail(form.email)) return res.status(400).render('guide', { title: 'Free GMAT Quant Playbook', error: 'Please enter your first name and a valid email.', form });
   const lead = await db.insert('leads', { id: db.id(), type: 'guide', userId: req.user ? req.user.id : null, name: form.name, email: form.email,
     consent: form.consent, answers: {}, source: clean(req.session.src, 20), status: 'new', createdAt: db.now() });
+  await LIVE.identify(req, lead.name, lead.email);
   const base = SEO.baseUrl(req);
   await Promise.all([
     MAIL.notify(`Playbook download: ${lead.name}`, [['Name', lead.name], ['Email', lead.email], ['Tips consent', lead.consent ? 'Yes' : 'No'], ['Source', lead.source]], { replyTo: lead.email, link: `${base}/admin#leads` }),
@@ -576,6 +585,7 @@ app.get('/book/success', wrap(async (req, res) => {
   if (!BOOK.enabled() || !/^cs_[A-Za-z0-9_]{10,200}$/.test(sid)) return res.redirect('/book');
   const session = await BOOK.getSession(sid);
   const { order, created } = await BOOK.fulfill(session);
+  if (order) await LIVE.identify(req, order.name, order.email);
   if (order && created) await afterPurchase(req, order, true);
   res.render('book-success', { title: 'Thank you', order, link: order ? BOOK.downloadPath(order) : null, maxDl: BOOK.MAX_DL, pending: !order });
 }));
@@ -606,9 +616,9 @@ app.post('/book/download/:id/:sig', bookLimiter, wrap(async (req, res, next) => 
 // ---------- name + email gate (book sample, score check) ----------
 // Visitors give their name and email once per browser session; every submission is saved as a lead in /admin.
 const GATES = {
-  sample: { kicker: 'Free sample · GMAT Quant Mastery', heading: 'Read 10 pages of the book, <em class="serif">free.</em>',
+  sample: { kicker: 'Free sample · GMAT Quant Mastery', heading: 'Read 15 pages of the book, <em class="serif">free.</em>',
     lead: 'See exactly how the book teaches: the 5-step method, the full contents, and all of Chapter 5 (Percents) with worked examples and practice.',
-    points: ['How to use the book and the study plans', 'The full table of contents', 'Chapter 5: Percents, complete with examples and a practice set'],
+    points: ['How to use the book and the study plans', 'The full table of contents', 'Chapter 5: Percents, complete with worked examples, the common mistakes and a practice set'],
     formTitle: 'Where should we send your sample?', button: 'Get the free sample', next: '/book/sample/ready', label: 'Book sample' },
   quiz: { kicker: 'Free · 12 questions · about 25 minutes', heading: 'Check your GMAT <em class="serif">Quant level.</em>',
     lead: 'Twelve GMAT-style questions with a practice score range, your weak topics and step-by-step solutions.',
@@ -631,11 +641,12 @@ app.post('/gate', planLimiter, wrap(async (req, res) => {
   const lead = await db.insert('leads', { id: db.id(), type: purpose, userId: null, name: form.name, email: form.email, consent: form.consent,
     answers: {}, source: clean(req.session.src, 20), status: 'new', createdAt: db.now() });
   req.session.gate = { name: form.name, email: form.email, leadId: lead.id };
+  await LIVE.identify(req, form.name, form.email);
   const base = SEO.baseUrl(req);
   await Promise.all([
     MAIL.notify(`${GATES[purpose].label}: ${form.name}`, [['Name', form.name], ['Email', form.email], ['Wants', GATES[purpose].label], ['Tips consent', form.consent ? 'Yes' : 'No'], ['Source', lead.source]], { replyTo: form.email, link: `${base}/admin#leads` }),
     purpose === 'sample' ? MAIL.toStudent(form.email, 'Your free sample of GMAT Quant Mastery', `Here's your sample, ${form.name.split(' ')[0]}`, [
-      '10 pages of GMAT Quant Mastery: how the book works, the full contents, and all of Chapter 5 (Percents) with worked examples and a practice set.',
+      '15 pages of GMAT Quant Mastery: how the book works, the full contents, and all of Chapter 5 (Percents) with worked examples and a practice set.',
       `Ready for the full book (16 lessons, 338 questions, 4 mock exams)? ${base}/book`],
       { url: `${base}/book/sample/${lead.id}/${sampleSig(lead.id)}`, label: 'Download the free sample' }) : null,
     LIVE.action(req, purpose === 'sample' ? 'sample' : 'gate', req.path, `${GATES[purpose].label}: gave name and email`),
@@ -660,7 +671,7 @@ app.get('/book/sample/:id/:sig', wrap(async (req, res, next) => { // link from t
 
 // ---------- contact us (emails support@mzbacademy.com) ----------
 const CONTACT_TOPICS = ['General question', 'Free call', 'Bootcamp & payment', 'My account', 'Other'];
-app.get('/contact', (req, res) => res.render('contact', { title: 'Contact us', topics: CONTACT_TOPICS, form: req.user ? { name: req.user.name, email: req.user.email } : {}, error: null, sent: req.query.sent === '1' }));
+app.get('/contact', (req, res) => res.render('contact', { title: 'Contact us', topics: CONTACT_TOPICS, form: req.user ? { name: req.user.name, email: req.user.email } : { ...(req.session.who || {}) }, error: null, sent: req.query.sent === '1' }));
 app.post('/contact', planLimiter, wrap(async (req, res) => {
   const form = { name: clean(req.body.name, 100), email: clean(req.body.email, 200).toLowerCase(), topic: CONTACT_TOPICS.includes(req.body.topic) ? req.body.topic : 'Other', message: clean(req.body.message, 4000) };
   let error = null;
@@ -671,6 +682,7 @@ app.post('/contact', planLimiter, wrap(async (req, res) => {
   else if (form.message.length < 5) error = 'Please write your message.';
   if (error) return res.status(400).render('contact', { title: 'Contact us', topics: CONTACT_TOPICS, form, error, sent: false });
   await db.insert('messages', { id: db.id(), ...form, createdAt: db.now() });
+  await LIVE.identify(req, form.name, form.email);
   await MAIL.contact(form);
   await LIVE.action(req, 'contact', '/contact', `Contact form: ${form.topic}`);
   res.redirect('/contact?sent=1');
@@ -701,8 +713,10 @@ app.get('/admin', requireAuth, requireAdmin, wrap(async (req, res) => {
   const proof = await PROOF.getProof();
   const leads = await db.all('leads');
   const orders = await db.all('orders');
+  const people = await PEOPLE.directory();
+  const messages = await db.all('messages');
   res.render('admin', {
-    proof, leads, planLabel: QUALIFY.label, orders, bookPath: BOOK.downloadPath, bookEnabled: BOOK.enabled(),
+    proof, leads, planLabel: QUALIFY.label, orders, people, messages, bookPath: BOOK.downloadPath, bookEnabled: BOOK.enabled(),
     visits,
     title: 'Tutor admin',
     students: users.filter(x => x.role !== 'admin'),
@@ -712,7 +726,13 @@ app.get('/admin', requireAuth, requireAdmin, wrap(async (req, res) => {
     questions: (await db.all('questions')).map(withStudent),
     quizAttempts: await db.all('quiz_attempts'),
     testAttempts: (await db.all('test_attempts')).filter(t => t.status === 'completed'),
+    seoIndexNow: SEO.INDEXNOW_ON,
   });
+}));
+app.post('/admin/indexnow', requireAuth, requireAdmin, wrap(async (req, res) => {
+  try { const r = await SEO.indexNow(SEO.baseUrl(req)); flash(req, r.ok ? 'success' : 'error', r.msg); }
+  catch (e) { flash(req, 'error', 'IndexNow request failed: ' + e.message); }
+  res.redirect('/admin#seo');
 }));
 app.post('/admin/order/:id/resend', requireAuth, requireAdmin, wrap(async (req, res) => {
   const order = await db.get('orders', req.params.id);
@@ -729,6 +749,20 @@ app.post('/admin/order/:id/reset', requireAuth, requireAdmin, wrap(async (req, r
 app.post('/admin/order/:id/status', requireAuth, requireAdmin, wrap(async (req, res) => {
   if (['paid', 'revoked'].includes(req.body.status)) await db.update('orders', req.params.id, { status: req.body.status });
   flash(req, 'success', 'Order updated.'); res.redirect('/admin#orders');
+}));
+app.get('/admin/person', requireAuth, requireAdmin, wrap(async (req, res, next) => {
+  const email = String(req.query.email || '').toLowerCase().slice(0, 200);
+  if (!isEmail(email)) return next();
+  const data = await PEOPLE.timeline(email);
+  if (!data.person && !data.items.length) return next();
+  res.set('X-Robots-Tag', 'noindex').render('admin-person', { title: 'Person', ...data, planLabel: QUALIFY.label });
+}));
+app.get('/admin/people.csv', requireAuth, requireAdmin, wrap(async (req, res) => {
+  res.set({ 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="mzb-people-${new Date().toISOString().slice(0, 10)}.csv"`, 'Cache-Control': 'no-store' });
+  res.send('\ufeff' + await PEOPLE.csv());
+}));
+app.post('/admin/message/:id/delete', requireAuth, requireAdmin, wrap(async (req, res) => {
+  await db.remove('messages', req.params.id); flash(req, 'success', 'Message deleted.'); res.redirect('/admin#messages');
 }));
 app.get('/admin/live.json', requireAuth, requireAdmin, wrap(async (req, res) => {
   res.set('Cache-Control', 'no-store').json(await LIVE.feed());

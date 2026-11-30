@@ -14,8 +14,8 @@
       <input type="hidden" name="purpose" value="<%= gate.purpose %>">
       <h2><%= gate.formTitle %></h2>
       <% if (error) { %><div class="flash flash-error"><%= error %></div><% } %>
-      <label class="plan-field">Name<input name="name" maxlength="100" autocomplete="name" value="<%= form.name || '' %>" required></label>
-      <label class="plan-field">Email<input type="email" name="email" autocomplete="email" value="<%= form.email || '' %>" required></label>
+      <label class="plan-field">Name<input name="name" maxlength="100" autocomplete="name" value="<%= form.name || known.name || '' %>" required></label>
+      <label class="plan-field">Email<input type="email" name="email" autocomplete="email" value="<%= form.email || known.email || '' %>" required></label>
       <label class="consent"><input type="checkbox" name="consent" value="yes" <%= form.consent ? 'checked' : '' %>> Also send me occasional GMAT Quant tips. Unsubscribe any time.</label>
       <%- include('partials/botcheck') %>
       <button class="btn v-btn-gold btn-block"><%= gate.button %></button>

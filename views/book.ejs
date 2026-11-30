@@ -7,11 +7,12 @@
 <section class="g-hero bk-hero">
   <div class="wrap g-grid">
     <div>
-      <p class="eyebrow v-eyebrow-gold">PDF e-book · GMAT Focus Edition · 2027–2028</p>
+      <p class="eyebrow v-eyebrow-gold">PDF e-book · GMAT Focus Edition · 2027–2028 · Expanded edition</p>
       <h1 class="g-h1">GMAT Quant <em class="serif">Mastery</em></h1>
-      <p class="g-lead">The complete GMAT Quant prep book. Learn each concept, watch a tutor solve it step by step, then prove you've got it on a question of your own. Finish with four full mock exams.</p>
+      <p class="g-lead">The complete GMAT Quant prep book. Learn each concept in depth, watch a tutor solve it step by step, see the trap answers and the mistakes students make, then prove you've got it on a question of your own. Finish with four full mock exams.</p>
       <ul class="v-checks">
-        <li><%- include('partials/icon', { name: 'check' }) %>16 lessons covering every GMAT Focus Quant topic</li>
+        <li><%- include('partials/icon', { name: 'check' }) %>16 in-depth lessons covering every GMAT Focus Quant topic</li>
+        <li><%- include('partials/icon', { name: 'check' }) %>96 common mistakes, what they look like and how to avoid them</li>
         <li><%- include('partials/icon', { name: 'check' }) %>338 original questions, every one with a full explanation</li>
         <li><%- include('partials/icon', { name: 'check' }) %>4 full mock exams: 21 questions, 45 minutes, with a score guide</li>
         <li><%- include('partials/icon', { name: 'check' }) %>Instant download, personalized with your email</li>
@@ -20,7 +21,7 @@
         <div><span class="bk-amt"><%= price %></span><span class="bk-once">one-time · instant PDF</span></div>
         <%- buy('btn-lg', 'Buy the book · ' + price) %>
       </div>
-      <p class="v-micro">Secure checkout by Stripe · All sales final · <%= maxDl %> downloads per purchase · <a class="v-link-light" href="/book/sample">Read the free 10-page sample first</a></p>
+      <p class="v-micro">Secure checkout by Stripe · All sales final · <%= maxDl %> downloads per purchase · <a class="v-link-light" href="/book/sample">Read the free 15-page sample first</a></p>
       <% if (canceled) { %><p class="v-micro">Checkout canceled. No payment was taken.</p><% } %>
     </div>
     <div class="g-right">
@@ -29,7 +30,7 @@
           <span class="book-brand"><%- include('partials/mark', { m: '#ffffff' }) %><b>MZB</b> ACADEMY</span>
           <span class="book-k">GMAT Focus · 2027–2028</span>
           <span class="book-t">GMAT Quant<br><em>Mastery</em></span>
-          <span class="book-s">16 lessons · 338 questions · 4 mock exams</span>
+          <span class="book-s">16 lessons · 338 questions · 96 mistakes · 4 mock exams</span>
         </div>
       </div>
     </div>
@@ -41,8 +42,8 @@
     <div class="v-stats bk-stats">
       <div><span class="v-stat">16</span><span>lessons</span></div>
       <div><span class="v-stat">338</span><span>original questions</span></div>
-      <div><span class="v-stat">4</span><span>full mock exams</span></div>
-      <div><span class="v-stat">121</span><span>pages</span></div>
+      <div><span class="v-stat">184</span><span>pages</span></div>
+      <div><span class="v-stat">96</span><span>common mistakes explained</span></div>
     </div>
   </div>
 </section>
@@ -55,8 +56,8 @@
       <p class="v-sub">Every lesson follows the five steps we use in our live classes, so you never just read: you practice each idea right after you learn it.</p>
     </div>
     <ol class="bk-steps">
-      <li><span>1</span><b>Learn</b><p>Plain-English explanation of the concept, with the formulas that matter.</p></li>
-      <li><span>2</span><b>Watch</b><p>A worked example solved step by step, with a tutor tip and the trap to avoid.</p></li>
+      <li><span>1</span><b>Learn</b><p>An in-depth lesson: why each rule works, the method step by step, and how to recognize the question type.</p></li>
+      <li><span>2</span><b>Watch</b><p>A worked example solved step by step, with "why it works" and the trap answer students pick.</p></li>
       <li><span>3</span><b>Try</b><p>A matching "Your Turn" question to prove you can do it on your own.</p></li>
       <li><span>4</span><b>Practice</b><p>A 10-question timed practice set at the end of every chapter.</p></li>
       <li><span>5</span><b>Test</b><p>Four full 21-question mock exams under real timing, with a score guide.</p></li>
@@ -69,10 +70,11 @@
     <div>
       <p class="eyebrow">Look inside</p>
       <h2 class="v-h2">Real pages from <em class="serif">the book.</em></h2>
-      <p class="v-sub">Each concept is followed by a worked example and a "Your Turn" question. Answers and full explanations for every question are at the back, so you can check your work without spoiling the next question.</p>
+      <p class="v-sub">Each concept is taught in depth, then solved in a worked example that names the trap answer, then practiced in a "Your Turn" question. Every chapter ends with the mistakes students make most and exactly how to avoid them.</p>
       <ul class="v-checks v-checks-dark">
         <li><%- include('partials/icon', { name: 'check' }) %>Original questions written for the GMAT Focus Edition (no geometry, no Data Sufficiency)</li>
-        <li><%- include('partials/icon', { name: 'check' }) %>Every answer checked, every explanation written by a tutor</li>
+        <li><%- include('partials/icon', { name: 'check' }) %>Every answer checked; every explanation names the trap to watch out for</li>
+        <li><%- include('partials/icon', { name: 'check' }) %>A mistake checklist to review before every mock exam</li>
         <li><%- include('partials/icon', { name: 'check' }) %>4-week and 8-week study plans included</li>
       </ul>
       <a class="v-step-link" href="/book/sample">Download the free sample (Chapter 5: Percents) →</a>
@@ -99,6 +101,7 @@
       <div class="bk-part"><p class="bk-part-h">Part VI · Test and review</p><ol>
         <li><span>M1–4</span>Four full mock exams (21 questions, 45 minutes each)</li>
         <li><span>A–C</span>Answers and full explanations for all 338 questions</li>
+        <li><span>D</span>Mistake checklist and mock-exam review method</li>
         <li><span>★</span>Score guide, error-log method and study plans</li>
       </ol></div>
     </div>
@@ -121,7 +124,7 @@
       <details><summary>Is it up to date for the GMAT Focus Edition?</summary><p>Yes. It covers the current Quantitative Reasoning section: 21 problem-solving questions in 45 minutes, no calculator. Plane geometry and Data Sufficiency, which are no longer in Quant, are not included.</p></details>
       <details><summary>Are the mock exams like the real test?</summary><p>They match the format, timing, topic mix and question style of GMAT Focus Quant. The real exam is computer-adaptive, so the score guide in the book is a practice estimate, not an official score.</p></details>
       <details><summary>Do I need to buy anything else?</summary><p>No. The book is complete on its own. If you want live coaching, our free 1-on-1 call and 4-week bootcamp follow the same sequence of lessons.</p></details>
-      <details><summary>Can I get a refund?</summary><p>No. The book is a digital download delivered instantly, so all sales are final. Please read the free 10-page sample before you buy to make sure it's right for you.</p></details>
+      <details><summary>Can I get a refund?</summary><p>No. The book is a digital download delivered instantly, so all sales are final. Please read the free 15-page sample before you buy to make sure it's right for you.</p></details>
       <details><summary>How many times can I download it?</summary><p><%= maxDl %> times. After downloading, save the PDF to your device and keep a backup. If you have an account with the same email, the download link is also in your dashboard. Need help? Email <a href="mailto:<%= site.contactEmail %>"><%= site.contactEmail %></a> from the email you used at checkout.</p></details>
     </div>
   </div>

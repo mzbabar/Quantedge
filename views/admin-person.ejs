@@ -1,0 +1,30 @@
+<%- include('partials/header') %>
+<% const when = (iso) => new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+   const ICON = { form: 'file', account: 'users', purchase: 'check', message: 'chat', test: 'chart', call: 'video', bootcamp: 'calendar', view: 'route', scroll: 'route', click: 'target', action: 'info' }; %>
+<section class="section">
+  <div class="wrap narrow">
+    <p class="small"><a href="/admin#people">← All people</a></p>
+    <div class="card person-card">
+      <h1><%= (person && person.name) || (user && user.name) || email %></h1>
+      <p><a href="mailto:<%= email %>"><%= email %></a><% if (person && person.phone) { %> · <%= person.phone %><% } %></p>
+      <% if (person) { %>
+      <p><% person.tags.forEach(t => { %><span class="ptag ptag-<%= t.toLowerCase().replace(/[^a-z]+/g, '-') %>"><%= t %></span><% }) %></p>
+      <p class="small muted">First seen <%= when(person.first) %> · Last activity <%= when(person.last) %> · <%= person.views %> page views · <%= items.length %> recorded interactions</p>
+      <% } %>
+    </div>
+    <h2>Timeline</h2>
+    <p class="small muted">Newest first. Browsing activity (page views, clicks, scrolling) is linked from the moment this person gave their email, including earlier visits on the same browser. It is kept for 180 days.</p>
+    <% if (!items.length) { %><p class="muted">No interactions recorded yet.</p><% } %>
+    <ol class="tl">
+      <% items.forEach(it => { %>
+      <li class="tl-<%= it.kind %>">
+        <span class="tl-ico"><%- include('partials/icon', { name: ICON[it.kind] || 'info' }) %></span>
+        <div><p class="tl-t"><b><%= it.title %></b><% if (it.link) { %> · <a href="<%= it.link %>">open</a><% } %></p>
+          <% if (it.detail) { %><p class="tl-d prewrap"><%= it.detail %></p><% } %>
+          <p class="tl-w"><%= when(it.t) %></p></div>
+      </li>
+      <% }) %>
+    </ol>
+  </div>
+</section>
+<%- include('partials/footer') %>

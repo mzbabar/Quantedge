@@ -8,7 +8,7 @@
   const _free = user ? '/dashboard#free-session' : ('/register?next=free' + (locals.leadId ? '&lead=' + locals.leadId : ''));
   const _paths = [
     { k: 'free', step: 'Start free', h: 'Your GMAT study plan', p: 'Free', d: 'See your target Quant score, your gap and what to study first.', cta: 'Get my free study plan', href: '/plan', sub: ['Free tools', '/tools'] },
-    { k: 'book', step: 'Study on your own', h: 'GMAT Quant Mastery', p: bookPrice, d: '16 lessons, 338 questions with full explanations, 4 mock exams.', cta: 'See the book', href: '/book', sub: ['Free 10-page sample', '/book/sample'] },
+    { k: 'book', step: 'Study on your own', h: 'GMAT Quant Mastery', p: bookPrice, d: '16 in-depth lessons, 338 questions with full explanations, 96 common mistakes, 4 mock exams.', cta: 'See the book', href: '/book', sub: ['Free 15-page sample', '/book/sample'] },
     { k: 'coaching', step: 'Get coached', h: 'Free 1-on-1 call → bootcamp', p: 'Free call', d: 'Talk through your goal with your tutor, then join the 4-week live bootcamp if it fits.', cta: 'Book my free 1-on-1 call', href: _free, sub: ['How coaching works', '/coaching'] },
   ].filter(x => x.k !== _hide);
 %>

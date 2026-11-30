@@ -102,3 +102,10 @@ Emails to students (reply-to = support@): welcome, study plan, Playbook link, fr
 
 ## Name + email gate
 - `/book/sample` and the `/quiz` score check ask for name and email first (bot check + email-domain check). Each submission is saved as a lead (Leads table in /admin: "Book sample" / "Score check", with the quiz result) and training@ is notified. The full practice test requires a free account.
+
+
+## SEO and AI-agent content (/learn)
+- Free GMAT Quant lessons live at /learn: 5 guides (Quant section, formulas, study plan, tips, score scale) and 9 topic lessons with worked examples and practice questions. Content lives in learn-guides.js and learn-topics.js (Markdown). Check the math with `node scripts/check-learn.js`.
+- Each lesson also has a Markdown version (/learn/<slug>.md); /learn.md, /llms.txt and /llms-full.txt are for AI assistants.
+- Each lesson has Article/LearningResource, BreadcrumbList and FAQPage structured data; the sitemap lists every lesson.
+- Optional Vercel variables: INDEXNOW_KEY (any 32 letters/numbers; adds an Admin button that notifies Bing and others), LEARN_UPDATED (YYYY-MM-DD, set when you edit lessons).

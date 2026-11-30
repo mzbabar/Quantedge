@@ -1,0 +1,55 @@
+<%- include('partials/header') %>
+<section class="ln-head">
+  <div class="wrap ln-wrap">
+    <nav class="ln-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> › <a href="/learn">Learn GMAT Quant</a> › <span><%= groups[a.group] %></span></nav>
+    <h1><%= a.title %></h1>
+    <p class="ln-lead"><%= a.description %></p>
+    <p class="ln-by">By MZB Academy GMAT Quant tutors · Updated <time datetime="<%= updated %>"><%= new Date(updated + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) %></time> · <%= a.minutes %> min read</p>
+  </div>
+</section>
+<div class="wrap ln-wrap ln-layout">
+  <article class="ln-body">
+    <% if (a.toc.length > 2) { %>
+    <nav class="ln-toc" aria-label="On this page"><p>On this page</p><ol><% a.toc.forEach(t => { %><li><a href="#<%= t.id %>"><%= t.text %></a></li><% }) %><% if (a.faq && a.faq.length) { %><li><a href="#faq">FAQ</a></li><% } %></ol></nav>
+    <% } %>
+    <%- a.html %>
+    <% if (a.faq && a.faq.length) { %>
+    <h2 id="faq">Frequently asked questions</h2>
+    <div class="ln-faq"><% a.faq.forEach(([q, ans]) => { %><details><summary><%= q %></summary><p><%= ans %></p></details><% }) %></div>
+    <% } %>
+    <p class="ln-legal">All practice questions on this page are original and written by MZB Academy. GMAT™ is a trademark of GMAC, which does not endorse this site.</p>
+  </article>
+  <aside class="ln-side">
+    <div class="ln-box">
+      <p class="eyebrow">Free · 2 minutes</p>
+      <h3>Your GMAT study plan</h3>
+      <p>See the Quant score to aim for, your gap and what to study first.</p>
+      <a class="btn v-btn-gold btn-block" href="/plan">Get my free study plan</a>
+    </div>
+    <div class="ln-box">
+      <p class="eyebrow">Test yourself</p>
+      <a href="/quiz">12-question score check →</a><br>
+      <a href="/practice-test">Full 21-question practice test →</a>
+    </div>
+    <div class="ln-box">
+      <p class="eyebrow">Go deeper</p>
+      <h3>GMAT Quant Mastery</h3>
+      <p>16 in-depth lessons, 338 questions with full explanations, 96 common mistakes explained, and 4 mock exams.</p>
+      <a href="/book">See the book · <%= bookPrice %> →</a>
+    </div>
+  </aside>
+</div>
+<% if (related.length) { %>
+<section class="ln-related">
+  <div class="wrap ln-wrap">
+    <h2>Keep learning</h2>
+    <div class="ln-cards"><% related.forEach(r => { %><a class="ln-card" href="<%= r.path %>"><h3><%= r.title %></h3><span class="ln-meta"><%= r.minutes %> min read</span></a><% }) %></div>
+  </div>
+</section>
+<% } %>
+<section class="v-section v-ivory">
+  <div class="wrap">
+    <%- include('partials/next-paths', { heading: 'Ready to raise your Quant score? <em class="serif">Pick your path.</em>', sub: 'Get your free study plan, study on your own with the book, or talk to your tutor on a free 1-on-1 call.' }) %>
+  </div>
+</section>
+<%- include('partials/footer') %>

@@ -1,0 +1,14 @@
+<%# Free lesson links (internal links for search engines and a useful next step for visitors) %>
+<section class="v-section<%= locals.ivory ? ' v-ivory' : '' %>" id="learn">
+  <div class="wrap">
+    <div class="v-head">
+      <p class="eyebrow">Free GMAT Quant lessons</p>
+      <h2 class="v-h2">Learn every GMAT Quant topic, <em class="serif">free.</em></h2>
+      <p class="v-sub">Step-by-step lessons with worked examples and practice questions, plus a formula sheet and study plans for the GMAT Focus Edition.</p>
+    </div>
+    <div class="ln-cards">
+      <% learnLinks.slice(0, 9).forEach(a => { %><a class="ln-card" href="<%= a.path %>"><h3><%= a.title %></h3><span class="ln-meta"><%= a.minutes %> min read</span></a><% }) %>
+    </div>
+    <p class="center ln-all"><a class="v-step-link" href="/learn">See all free GMAT Quant lessons →</a></p>
+  </div>
+</section>

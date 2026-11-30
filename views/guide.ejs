@@ -26,8 +26,8 @@
         <input type="hidden" name="_csrf" value="<%= csrf %>">
         <h2>Send me the Playbook</h2>
         <% if (error) { %><div class="flash flash-error"><%= error %></div><% } %>
-        <label class="plan-field">First name<input name="name" maxlength="100" autocomplete="given-name" value="<%= form.name || (user ? user.name.split(' ')[0] : '') %>" required></label>
-        <label class="plan-field">Email<input type="email" name="email" autocomplete="email" value="<%= form.email || (user ? user.email : '') %>" required></label>
+        <label class="plan-field">First name<input name="name" maxlength="100" autocomplete="given-name" value="<%= form.name || (known.name ? known.name.split(' ')[0] : '') %>" required></label>
+        <label class="plan-field">Email<input type="email" name="email" autocomplete="email" value="<%= form.email || known.email || '' %>" required></label>
         <label class="consent"><input type="checkbox" name="consent" value="yes" <%= form.consent ? 'checked' : '' %>> Also send me occasional GMAT Quant tips. Unsubscribe any time.</label>
       <%- include('partials/botcheck') %>
         <button class="btn v-btn-gold btn-block">Get the free Playbook</button>

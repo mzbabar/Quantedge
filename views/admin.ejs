@@ -19,10 +19,39 @@
         <thead><tr><th>Time</th><th>Where</th><th>What</th></tr></thead>
         <tbody id="lv-events"></tbody>
       </table></div>
-      <p class="small muted">Last hour of activity. Your own visits and bots aren't shown. Location is approximate (city level, from the hosting provider); no IP addresses are stored, and activity is deleted after 48 hours.</p>
+      <p class="small muted">Last hour of activity. Your own visits and bots aren't shown. Location is approximate (city level). No IP addresses are stored. Anonymous activity is deleted after 7 days; activity linked to a person (after they give their email) is kept 180 days.</p>
       <noscript><p class="small">Turn on JavaScript to see live activity.</p></noscript>
     </div>
     <script src="/admin-live.js" defer></script>
+
+    <div class="card" id="people">
+      <div class="lv-head"><h2>People (<%= people.length %>)</h2><a class="btn btn-sm" href="/admin/people.csv">Export CSV</a></div>
+      <p class="small muted">Everyone who has given a name and email anywhere on the site (study plan, Playbook, book sample, score check, sign-up, contact form, book purchase), with where they came from. Click a name to see their full timeline: every form, result, purchase, message, page view and click.</p>
+      <% if (!people.length) { %><p class="muted">No one yet.</p><% } else { %>
+      <div class="table-wrap people-wrap"><table class="people">
+        <tr><th>Name</th><th>Email</th><th>Sources</th><th>First seen</th><th>Last activity</th><th>Page views</th></tr>
+        <% people.slice(0, 300).forEach(p => { %><tr>
+          <td><a href="/admin/person?email=<%= encodeURIComponent(p.email) %>"><b><%= p.name || '(no name)' %></b></a></td>
+          <td><%= p.email %><% if (p.phone) { %><br><span class="small muted"><%= p.phone %></span><% } %></td>
+          <td><% p.tags.forEach(t => { %><span class="ptag ptag-<%= t.toLowerCase().replace(/[^a-z]+/g, '-') %>"><%= t %></span><% }) %></td>
+          <td class="nowrap"><%= fmt(p.first) %></td><td class="nowrap"><%= new Date(p.last).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) %></td><td><%= p.views %></td>
+        </tr><% }) %>
+      </table></div>
+      <% if (people.length > 300) { %><p class="small muted">Showing the 300 most recently active. Export CSV for everyone.</p><% } %>
+      <% } %>
+    </div>
+
+    <div class="card" id="messages">
+      <h2>Contact messages (<%= messages.length %>)</h2>
+      <% if (!messages.length) { %><p class="muted">None yet.</p><% } %>
+      <% messages.slice(0, 50).forEach(m => { %>
+        <div class="msg">
+          <div><b><a href="/admin/person?email=<%= encodeURIComponent(m.email) %>"><%= m.name %></a></b> · <a href="mailto:<%= m.email %>"><%= m.email %></a> · <span class="small muted"><%= m.topic %> · <%= fmt(m.createdAt) %></span></div>
+          <p class="prewrap"><%= m.message %></p>
+          <details class="del"><summary>Delete</summary><form method="post" action="/admin/message/<%= m.id %>/delete" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger">Yes, delete</button></form></details>
+        </div>
+      <% }) %>
+    </div>
 
     <div class="card" id="visits">
       <div class="visits-head">
@@ -197,7 +226,7 @@
         <tr>
           <td><details class="del"><summary>Delete</summary><form method="post" action="/admin/lead/<%= l.id %>/delete" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger">Yes, delete</button></form></details></td>
           <td><%= fmt(l.createdAt) %></td><td><span class="tag"><%= SRC[l.type || 'plan'] || l.type %></span></td>
-          <td><% if (isPlan) { %><a href="/plan/<%= l.id %>"><%= l.name %></a><% } else { %><%= l.name %><% } %></td><td><%= l.email %></td>
+          <td><a href="/admin/person?email=<%= encodeURIComponent(l.email) %>"><%= l.name %></a><% if (isPlan) { %> <a class="small" href="/plan/<%= l.id %>">(plan)</a><% } %></td><td><%= l.email %></td>
           <td><%= l.quizScore ? l.quizScore + ' correct (Q' + l.quizBand + ')' : (planLabel('target', a.target) || '—') %></td><td><%= planLabel('level', a.level) || '—' %></td><td><%= planLabel('date', a.date) || '—' %></td><td><%= planLabel('struggle', a.struggle) || '—' %></td>
           <td><%= l.consent ? '✓' : '—' %></td>
           <td><form method="post" action="/admin/lead/<%= l.id %>" class="inline lead-status"><input type="hidden" name="_csrf" value="<%= csrf %>">
@@ -346,13 +375,22 @@
       <% if (!students.length) { %><p class="muted">None yet.</p><% } else { %>
       <div class="table-wrap"><table>
         <tr><th>Delete</th><th>Name</th><th>Email</th><th>Confirmed</th><th>Phone</th><th>Test date</th><th>Target</th><th>Came from</th><th>Joined</th></tr>
-        <% students.forEach(s => { %><tr><td><details class="del"><summary>Delete</summary><form method="post" action="/admin/student/<%= s.id %>/delete" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger">Yes, delete</button></form></details></td><td><%= s.name %></td><td><%= s.email %></td><td><%= s.emailVerified === false ? 'Not yet' : (s.verifiedAt ? '✓' : '—') %></td><td><%= s.phone %></td><td><%= s.testDate %></td><td><%= s.targetScore %></td><td><%= s.source || '—' %></td><td><%= fmt(s.createdAt) %></td></tr><% }) %>
+        <% students.forEach(s => { %><tr><td><details class="del"><summary>Delete</summary><form method="post" action="/admin/student/<%= s.id %>/delete" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger">Yes, delete</button></form></details></td><td><a href="/admin/person?email=<%= encodeURIComponent(s.email) %>"><%= s.name %></a></td><td><%= s.email %></td><td><%= s.emailVerified === false ? 'Not yet' : (s.verifiedAt ? '✓' : '—') %></td><td><%= s.phone %></td><td><%= s.testDate %></td><td><%= s.targetScore %></td><td><%= s.source || '—' %></td><td><%= fmt(s.createdAt) %></td></tr><% }) %>
       </table></div>
       <details class="del del-all"><summary>Clear all students…</summary>
         <form method="post" action="/admin/students/clear" class="clear-form"><input type="hidden" name="_csrf" value="<%= csrf %>">
           <label class="consent"><input type="checkbox" name="confirm" value="yes" required> I understand this permanently deletes all <%= students.length %> student accounts and their sessions, registrations, questions and results. Admin accounts are kept. This can't be undone.</label>
           <button class="btn btn-sm btn-danger">Delete all students</button></form></details>
       <% } %>
+    </div>
+
+    <div class="card" id="seo">
+      <h2>Search engines and AI assistants</h2>
+      <p class="small muted">Public pages, free lessons, the sitemap and AI files are generated automatically. Check them: <a href="/sitemap.xml" target="_blank">sitemap.xml</a> · <a href="/robots.txt" target="_blank">robots.txt</a> · <a href="/llms.txt" target="_blank">llms.txt</a> · <a href="/llms-full.txt" target="_blank">llms-full.txt</a> · <a href="/learn" target="_blank">/learn</a></p>
+      <% if (seoIndexNow) { %>
+      <form method="post" action="/admin/indexnow" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm">Notify Bing and other engines (IndexNow)</button></form>
+      <p class="small muted">Click after you publish an update. Bing also powers ChatGPT search and Copilot results.</p>
+      <% } else { %><p class="small muted">Add an <code>INDEXNOW_KEY</code> variable in Vercel (any 32 letters and numbers) to get a button here that tells Bing about updates instantly.</p><% } %>
     </div>
   </div>
 </section>

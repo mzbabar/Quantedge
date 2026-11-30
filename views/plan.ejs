@@ -31,8 +31,8 @@
       <fieldset class="plan-step" data-step="<%= questions.length %>">
         <legend><span class="plan-count">Last step</span>Where should we send your study plan?</legend>
         <div class="row2">
-          <label class="plan-field">First name<input name="name" maxlength="100" autocomplete="given-name" value="<%= form.name || '' %>" required></label>
-          <label class="plan-field">Email<input type="email" name="email" autocomplete="email" value="<%= form.email || (user ? user.email : '') %>" required></label>
+          <label class="plan-field">First name<input name="name" maxlength="100" autocomplete="given-name" value="<%= form.name || (known.name ? known.name.split(' ')[0] : '') %>" required></label>
+          <label class="plan-field">Email<input type="email" name="email" autocomplete="email" value="<%= form.email || known.email || '' %>" required></label>
         </div>
         <label class="consent"><input type="checkbox" name="consent" value="yes" <%= form.consent ? 'checked' : '' %>> Email me my plan and occasional GMAT Quant tips. You can unsubscribe any time.</label>
       <%- include('partials/botcheck') %>

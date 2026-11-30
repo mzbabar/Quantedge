@@ -1,0 +1,41 @@
+<%- include('partials/header') %>
+<section class="g-hero">
+  <div class="wrap narrow center">
+    <p class="eyebrow v-eyebrow-gold">Free GMAT Quant lessons · GMAT Focus Edition</p>
+    <h1 class="g-h1">Learn GMAT Quant, <em class="serif">free</em></h1>
+    <p class="g-lead">Clear lessons for every GMAT Focus Quant topic, each with step-by-step worked examples and practice questions, plus a formula sheet and study plans.</p>
+    <div class="v-cta-row v-center"><a class="btn v-btn-gold btn-lg" href="/plan">Get my free study plan</a><a class="btn v-btn-ghost btn-lg" href="/learn/gmat-quant-formulas">Formula cheat sheet</a></div>
+  </div>
+</section>
+<section class="v-section ln-hub">
+  <div class="wrap">
+    <% Object.entries(groups).forEach(([k, label]) => { %>
+    <div class="ln-group">
+      <h2 class="v-h2"><%= label %></h2>
+      <div class="ln-cards">
+        <% articles.filter(a => a.group === k).forEach(a => { %>
+        <a class="ln-card" href="<%= a.path %>">
+          <h3><%= a.title %></h3>
+          <p><%= a.description %></p>
+          <span class="ln-meta"><%= a.minutes %> min read<% if (a.group === 'topic') { %> · worked examples + practice<% } %></span>
+        </a>
+        <% }) %>
+      </div>
+    </div>
+    <% }) %>
+    <div class="ln-group">
+      <h2 class="v-h2">Test yourself</h2>
+      <div class="ln-cards">
+        <a class="ln-card" href="/quiz"><h3>Free GMAT Quant score check</h3><p>12 timed questions, a practice score range and your weak topics, in about 25 minutes.</p><span class="ln-meta">Free · name and email</span></a>
+        <a class="ln-card" href="/practice-test"><h3>Full-length GMAT Quant practice test</h3><p>21 questions in 45 minutes under real test rules, with a score estimate and solutions.</p><span class="ln-meta">Free account</span></a>
+        <a class="ln-card" href="/guide"><h3>GMAT Quant Playbook (PDF)</h3><p>A free 20-page self-study guide with a pacing plan, core concepts and a 2-week plan.</p><span class="ln-meta">Free download</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="v-section v-ivory">
+  <div class="wrap">
+    <%- include('partials/next-paths', { heading: 'Want a structured path? <em class="serif">Pick yours.</em>', sub: 'Get your free study plan, study on your own with the book, or talk to your tutor on a free 1-on-1 call.' }) %>
+  </div>
+</section>
+<%- include('partials/footer') %>

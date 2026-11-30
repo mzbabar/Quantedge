@@ -11,8 +11,12 @@
   var short = function (p) { return String(p || '').replace(/([0-9a-f]{6})[0-9a-f]{2}-[0-9a-f-]{27}/i, '$1…'); };
   var tidy = function (t) { return String(t || '').replace(/\s*[|·]\s*MZB Academy\s*$/, ''); };
   function el(tag, cls, text) { var x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; }
-  function whereCell(e) { var td = el('td', 'lv-where'); td.appendChild(el('span', 'lv-flag', flag(e.country))); td.appendChild(document.createTextNode(' ' + place(e))); return td; }
-  var LABEL = { plan: 'Study plan', playbook: 'Playbook', signup: 'Sign-up', freecall: 'Free call', bootcamp: 'Bootcamp', contact: 'Contact', blocked: 'Bot blocked', verified: 'Email confirmed' };
+  function whereCell(e) {
+    var td = el('td', 'lv-where'); td.appendChild(el('span', 'lv-flag', flag(e.country))); td.appendChild(document.createTextNode(' ' + place(e)));
+    if (e.email) { td.appendChild(document.createElement('br')); var a = el('a', 'lv-who', e.name || e.email); a.href = '/admin/person?email=' + encodeURIComponent(e.email); a.title = e.email; td.appendChild(a); }
+    return td;
+  }
+  var LABEL = { plan: 'Study plan', playbook: 'Playbook', signup: 'Sign-up', freecall: 'Free call', bootcamp: 'Bootcamp', contact: 'Contact', blocked: 'Bot blocked', verified: 'Email confirmed', sample: 'Book sample', gate: 'Score check', purchase: 'Purchase', checkout: 'Checkout' };
 
   function what(e) {
     var td = el('td');

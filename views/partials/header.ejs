@@ -14,7 +14,9 @@
   <link rel="preload" href="/fonts/montserrat-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/montserrat-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="<%= seo.ogType || 'website' %>">
+<% if (seo.markdown) { %>  <link rel="alternate" type="text/markdown" href="<%= seo.markdown %>" title="Markdown version for AI agents">
+<% } %>
   <meta property="og:site_name" content="<%= site.name %>">
   <meta property="og:title" content="<%= seo.title || (title + ' · ' + site.name) %>">
   <meta property="og:description" content="<%= seo.description %>">
@@ -36,6 +38,7 @@
   <div class="wrap nav-inner">
     <a class="brand" href="/" aria-label="<%= site.name %> home"><%- include('mark') %><span class="wordmark"><b>MZB</b> ACADEMY</span></a>
     <nav>
+      <a href="/learn"<%- path.startsWith('/learn') ? ' aria-current="page"' : '' %>>Learn</a>
       <a href="/tools"<%- path === '/tools' ? ' aria-current="page"' : '' %>>Free tools</a>
       <a href="/book"<%- path === '/book' ? ' aria-current="page"' : '' %>>The Book</a>
       <a href="/coaching"<%- path === '/coaching' ? ' aria-current="page"' : '' %>>Coaching</a>
