@@ -1,0 +1,22 @@
+<% const T = proof.tutor, C = proof.cohort; const freeHref = user ? '/dashboard#free-session' : '/register?next=free'; %>
+<% if (T) { %>
+<!-- ============ MEET YOUR TUTOR ============ -->
+<section class="v-section v-ivory" id="tutor">
+  <div class="wrap t-grid">
+    <div class="t-media reveal">
+      <% if (T.video) { %>
+      <div class="v-video-frame"><iframe src="https://www.youtube-nocookie.com/embed/<%= T.video %>?rel=0" title="Meet <%= T.name %>" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <% } else if (T.photo) { %><img class="t-big" src="<%= T.photo %>" alt="<%= T.name %>" loading="lazy"><% } else { %><div class="t-big t-initial"><%= T.first[0] %></div><% } %>
+      <% if (T.score) { %><p class="t-badge"><%= T.score %></p><% } %>
+    </div>
+    <div class="reveal">
+      <p class="eyebrow">Meet your tutor</p>
+      <h2 class="v-h2">Hi, I'm <em class="serif"><%= T.first %>.</em></h2>
+      <p class="t-role"><%= T.title %></p>
+      <% T.story.forEach(par => { %><p class="t-story"><%= par %></p><% }) %>
+      <% if (T.creds.length) { %><ul class="v-checks v-checks-dark"><% T.creds.forEach(c => { %><li><%- include('icon', { name: 'check' }) %><%= c %></li><% }) %></ul><% } %>
+      <div class="v-cta-row"><a class="btn v-btn-navy" href="<%= freeHref %>">Book a free 1-on-1 call with <%= T.first %></a></div>
+    </div>
+  </div>
+</section>
+<% } %>

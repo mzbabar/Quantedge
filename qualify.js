@@ -67,7 +67,13 @@ function plan(a, cohort) {
     rusty: 'Fundamentals: week 1 rebuilds number properties and mental math from the ground up.',
     plateau: 'Breaking the plateau: harder question sets and a review of the traps you keep falling into.' }[a.struggle];
 
+  // Recommended path: coaching for big gaps, close test dates or a plateau; otherwise the self-study book.
+  const coach = gapLevel === 'far' || gapLevel === 'mid' || (weeks !== null && weeks <= 8) || a.struggle === 'plateau';
+  const recommend = coach ? 'coaching' : 'book';
+  const recReason = coach
+    ? (gapLevel === 'far' || gapLevel === 'mid' ? `A climb of ${gap} points is fastest with a tutor and a structured plan.` : weeks !== null && weeks <= 8 ? 'With your test date this close, a tutor helps you focus on the topics worth the most points.' : 'Breaking a plateau usually needs outside eyes on your approach.')
+    : (current === null ? 'Take the free practice test to measure your level, then work through the book in order.' : 'You\'re close to your target: the book\'s lessons and mock exams can close the gap on your own.');
   return { goal, goalLabel: label('target', goal), lo, hi, pLo: percentile(lo), pHi: percentile(hi), current, gap, gapText, gapLevel,
-    weeks, timing, hours, focus, steps };
+    weeks, timing, hours, focus, steps, recommend, recReason };
 }
 module.exports = { QUESTIONS, label, plan, percentile };

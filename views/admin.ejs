@@ -189,11 +189,11 @@
 
     <div class="card" id="leads">
       <h2>Leads: everyone who gave their name and email</h2>
-      <p class="small muted">Score plans, Playbook downloads, book-sample requests and score-check takers. Follow up about the free call. Emails are for following up about the free session; only email marketing tips to people marked ✓ for consent.</p>
+      <p class="small muted">Study plans, Playbook downloads, book-sample requests and score-check takers. Follow up about the free call. Emails are for following up about the free session; only email marketing tips to people marked ✓ for consent.</p>
       <% if (!leads.length) { %><p class="muted">None yet.</p><% } else { %>
       <div class="table-wrap"><table>
         <tr><th>Delete</th><th>Date</th><th>Source</th><th>Name</th><th>Email</th><th>Goal / result</th><th>Quant now</th><th>Test date</th><th>Challenge</th><th>Tips ok</th><th>Status</th></tr>
-        <% leads.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).forEach(l => { const a = l.answers || {}; const isPlan = !l.type || l.type === 'plan'; const SRC = { plan: 'Score plan', guide: 'Playbook', sample: 'Book sample', quiz: 'Score check' }; %>
+        <% leads.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).forEach(l => { const a = l.answers || {}; const isPlan = !l.type || l.type === 'plan'; const SRC = { plan: 'Study plan', guide: 'Playbook', sample: 'Book sample', quiz: 'Score check' }; %>
         <tr>
           <td><details class="del"><summary>Delete</summary><form method="post" action="/admin/lead/<%= l.id %>/delete" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger">Yes, delete</button></form></details></td>
           <td><%= fmt(l.createdAt) %></td><td><span class="tag"><%= SRC[l.type || 'plan'] || l.type %></span></td>
@@ -238,7 +238,7 @@
 
     <div class="card" id="cohort">
       <h2>Next bootcamp cohort</h2>
-      <p class="small muted">Drives the start date, the seats-left bar and the countdown bar on the home page and score plans. Hidden automatically once the date passes, or if left empty.</p>
+      <p class="small muted">Drives the start date, the seats-left bar and the countdown bar on the home page and study plans. Hidden automatically once the date passes, or if left empty.</p>
       <form method="post" action="/admin/cohort" class="form proof-form">
         <input type="hidden" name="_csrf" value="<%= csrf %>">
         <div class="row2">

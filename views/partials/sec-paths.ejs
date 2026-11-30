@@ -1,0 +1,53 @@
+<% const freeHref = user ? '/dashboard#free-session' : '/register?next=free'; %>
+<!-- ============ THREE WAYS TO PREPARE ============ -->
+<section class="v-section" id="paths">
+  <div class="wrap">
+    <div class="v-head reveal">
+      <p class="eyebrow">Three ways to prepare</p>
+      <h2 class="v-h2">Start free. Study on your own. <em class="serif">Or get coached.</em></h2>
+      <p class="v-sub">Every path starts with your free study plan. It shows the Quant score you need and recommends the route that fits your gap and your test date.</p>
+    </div>
+    <div class="paths">
+      <article class="path reveal">
+        <p class="path-step">Path 1 · Start free</p>
+        <h3>Your GMAT study plan</h3>
+        <p class="path-price">Free</p>
+        <ul class="path-list">
+          <li><%- include('icon', { name: 'check' }) %>Your target Quant score and percentile</li>
+          <li><%- include('icon', { name: 'check' }) %>Your gap, your timeline and what to study first</li>
+          <li><%- include('icon', { name: 'check' }) %>Free tools: Playbook, score check, full practice test</li>
+        </ul>
+        <p class="path-best"><b>Best for:</b> everyone. Start here.</p>
+        <a class="btn v-btn-gold btn-block" href="/plan">Get my free study plan</a>
+        <a class="path-sub" href="/tools">See all free tools →</a>
+      </article>
+      <article class="path reveal">
+        <p class="path-step">Path 2 · Study on your own</p>
+        <h3>GMAT Quant Mastery (book)</h3>
+        <p class="path-price"><%= bookPrice %> <span>one-time PDF</span></p>
+        <ul class="path-list">
+          <li><%- include('icon', { name: 'check' }) %>16 lessons, each concept solved step by step</li>
+          <li><%- include('icon', { name: 'check' }) %>338 original questions with full explanations</li>
+          <li><%- include('icon', { name: 'check' }) %>4 full mock exams with a score guide</li>
+        </ul>
+        <p class="path-best"><b>Best for:</b> self-starters with time before test day.</p>
+        <a class="btn v-btn-navy btn-block" href="/book">See the book</a>
+        <a class="path-sub" href="/book/sample">Read a free 10-page sample →</a>
+      </article>
+      <article class="path path-feature reveal">
+        <p class="path-tag">Fastest route</p>
+        <p class="path-step">Path 3 · Get coached</p>
+        <h3>Free 1-on-1 call, then the bootcamp</h3>
+        <p class="path-price">Free call <span>then <%= site.bootcampPrice %> for the 4-week bootcamp</span></p>
+        <ul class="path-list">
+          <li><%- include('icon', { name: 'check' }) %>30-minute call with your tutor to set your goal</li>
+          <li><%- include('icon', { name: 'check' }) %>8 live classes in a small group on Zoom</li>
+          <li><%- include('icon', { name: 'check' }) %>Weekly timed sets and ask-the-tutor support</li>
+        </ul>
+        <p class="path-best"><b>Best for:</b> big score jumps or a test date that's close.</p>
+        <a class="btn v-btn-gold btn-block" href="<%= freeHref %>">Book my free 1-on-1 call</a>
+        <a class="path-sub" href="/coaching">How coaching works →</a>
+      </article>
+    </div>
+  </div>
+</section>

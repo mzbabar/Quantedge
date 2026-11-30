@@ -1,0 +1,41 @@
+<% const T = proof.tutor, C = proof.cohort; const freeHref = user ? '/dashboard#free-session' : '/register?next=free'; %>
+<!-- ============ BOOTCAMP + OFFER ============ -->
+<section id="bootcamp" class="v-section v-ivory">
+  <div class="wrap">
+    <div class="v-head reveal">
+      <p class="eyebrow">Step 2 · The 4-week live bootcamp</p>
+      <h2 class="v-h2">Every Quant topic, the pacing to use it, <em class="serif">and a team to get you there.</em></h2>
+    </div>
+    <div class="v-boot">
+      <div>
+        <div class="v-weeks">
+          <div class="v-week reveal"><span class="v-week-n">Week 1</span><h3>Number properties &amp; arithmetic</h3><p>Divisibility, remainders, fractions, percents and the mental-math shortcuts that replace a calculator.</p></div>
+          <div class="v-week reveal"><span class="v-week-n">Week 2</span><h3>Algebra</h3><p>Equations, inequalities, absolute value, functions, exponents and roots.</p></div>
+          <div class="v-week reveal"><span class="v-week-n">Week 3</span><h3>Word problems</h3><p>Rates, work, mixtures, percents, ratios and interest, and how to set them up fast.</p></div>
+          <div class="v-week reveal"><span class="v-week-n">Week 4</span><h3>Statistics, counting &amp; pacing</h3><p>Probability and combinatorics, then full timed sections and your personal pacing plan.</p></div>
+        </div>
+        <h3 class="o-h reveal">Everything included</h3>
+        <ol class="o-stack reveal">
+          <li><b>8 live Zoom classes</b> with your tutor, 2 per week, in a small group</li>
+          <li><b>Weekly timed practice sets</b> in GMAT Focus style, with step-by-step solutions</li>
+          <li><b>Full-length timed Quant test</b> with a score range, topic breakdown and pacing chart</li>
+          <li><b>Ask-the-tutor support</b> between classes from your student dashboard</li>
+          <li><b>Every class recording</b> in your student area</li>
+          <li><b>The GMAT Quant Playbook</b> and your personal study plan</li>
+        </ol>
+      </div>
+      <aside class="v-price reveal">
+        <p class="v-price-tag">GMAT Quant Bootcamp</p>
+        <% if (C) { %><p class="v-price-cohort"><%- include('icon', { name: 'calendar' }) %><span>Starts <%= C.date %><% if (C.schedule) { %><br><small><%= C.schedule %></small><% } %></span></p><% } %>
+        <div class="v-price-num"><%= site.bootcampPrice %></div>
+        <p class="v-price-sub">one-time · 4 weeks · 8 live classes</p>
+        <p class="v-price-ctx">About $44 per live class. Private GMAT tutoring often runs $165–$200+ an hour.</p>
+        <% if (C && C.left !== null) { %>
+        <div class="v-seats"><div class="v-seats-bar"><span style="width:<%= Math.round(100 * (C.seats - C.left) / C.seats) %>%"></span></div><p><b><%= C.full ? 'This cohort is full' : C.left + ' of ' + C.seats + ' seats left' %></b> · small groups only</p></div>
+        <% } %>
+        <a class="btn v-btn-gold btn-block" href="<%= freeHref %>">Book my free 1-on-1 call</a>
+        <p class="v-price-note">Start with a free 30-minute call to talk through your goal. If the bootcamp is the right fit, you can set up your sessions on the call.<% if (user) { %> <a href="/dashboard#bootcamp">Already decided? Register here</a>.<% } %></p>
+      </aside>
+    </div>
+  </div>
+</section>

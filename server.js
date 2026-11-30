@@ -107,6 +107,7 @@ app.use(wrap(async (req, res, next) => {
   res.locals.csrf = req.session.csrf;
   res.locals.path = req.path;
   res.locals.verified = req.user ? VERIFY.isVerified(req.user) : true;
+  res.locals.bookPrice = BOOK.priceLabel();
   res.locals.testDateMin = addDays(dayKey(), 1);
   res.locals.testDateMax = addDays(dayKey(), 730);
   next();
@@ -127,7 +128,7 @@ app.use((req, res, next) => {
 // browsing, the admin pages and non-page requests aren't counted. No personal data is stored: only totals.
 const STATS_TZ = process.env.STATS_TZ || 'America/New_York';
 const BOT_RE = /bot|crawl|spider|slurp|preview|monitor|lighthouse|headless|curl|wget|python|axios|node-fetch|go-http|scrapy|facebookexternalhit|embedly|whatsapp|vercel/i;
-const TRACKED_PAGES = new Set(['/', '/book', '/plan', '/guide', '/contact', '/quiz', '/practice-test', '/register', '/login', '/dashboard', '/free', '/privacy', '/terms']);
+const TRACKED_PAGES = new Set(['/', '/book', '/coaching', '/tools', '/plan', '/guide', '/contact', '/quiz', '/practice-test', '/register', '/login', '/dashboard', '/free', '/privacy', '/terms']);
 const dayKey = (d = new Date()) => d.toLocaleDateString('en-CA', { timeZone: STATS_TZ }); // YYYY-MM-DD
 // Weeks start on Monday; the key is that Monday's date.
 const weekKey = (day) => { const d = new Date(day + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7)); return d.toISOString().slice(0, 10); };
@@ -179,6 +180,9 @@ const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHea
 
 // ---------- public ----------
 app.get('/', wrap(async (req, res) => res.render('home', { title: 'GMAT Quant Coaching', faq: SEO.FAQ, samples: SAMPLES, proof: PROOF.view(await PROOF.getProof()) })));
+
+app.get('/coaching', wrap(async (req, res) => res.render('coaching', { title: 'GMAT Quant coaching', proof: PROOF.view(await PROOF.getProof()), faq: SEO.FAQ })));
+app.get('/tools', (req, res) => res.render('tools', { title: 'Free GMAT Quant tools' }));
 
 app.get('/register', wrap(async (req, res) => {
   if (req.user) return res.redirect('/dashboard');
@@ -245,7 +249,7 @@ app.get('/verify/:token', wrap(async (req, res) => {
     MAIL.notify(`New account: ${user.name}`, [['Name', user.name], ['Email', user.email + ' (confirmed)'], ['Phone', user.phone], ['Test date', user.testDate], ['Target score', user.targetScore], ['Next step', user.next === 'free' ? 'Booking a free call' : (user.next || '')], ['Source', user.source]], { replyTo: user.email, link: `${base}/admin` }),
     MAIL.toStudent(user.email, 'Welcome to MZB Academy', `Welcome, ${first}!`, [
       'Your email is confirmed and your free MZB Academy account is ready. From your student dashboard you can book your free 1-on-1 Zoom call, take the full-length practice test, and ask your tutor questions.',
-      'On your free call we review your GMAT score plan, work a few timed questions together, and if it is the right fit you can set up your bootcamp sessions.'],
+      'On your free call we review your GMAT study plan, work a few timed questions together, and if it is the right fit you can set up your bootcamp sessions.'],
       { url: `${base}/dashboard#free-session`, label: 'Book my free call' }),
     LIVE.action(req, 'verified', '/verify', `Confirmed email (${user.name})`),
   ]);
@@ -370,31 +374,34 @@ app.get('/practice-test/:id/results', requireAuth, wrap(ownAttempt), wrap(async 
 
 // ---------- "Find your plan" quiz (lead capture) ----------
 const planLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false });
-app.get('/plan', (req, res) => res.render('plan', { title: 'Get your GMAT score plan', questions: QUALIFY.QUESTIONS, error: null, form: {} }));
+app.get('/plan', (req, res) => res.render('plan', { title: 'Get your GMAT study plan', questions: QUALIFY.QUESTIONS, error: null, form: {} }));
 app.post('/plan', planLimiter, wrap(async (req, res) => {
   const answers = {};
   for (const q of QUALIFY.QUESTIONS) { const v = String(req.body[q.id] || ''); if (q.options.some(o => o[0] === v)) answers[q.id] = v; }
   const form = { ...answers, name: clean(req.body.name, 100), email: clean(req.body.email, 200).toLowerCase(), consent: req.body.consent === 'yes' };
   let error = null;
-  if (await blockBot(req, 'score plan')) error = BOT.MESSAGE;
+  if (await blockBot(req, 'study plan')) error = BOT.MESSAGE;
   else if (Object.keys(answers).length < QUALIFY.QUESTIONS.length) error = 'Please answer every question.';
   else if (!form.name) error = 'Please enter your first name.';
   else if (!isEmail(form.email)) error = 'Please enter a valid email so we can send your plan.';
   else if (!(await VERIFY.domainOk(form.email))) error = VERIFY.BAD_DOMAIN;
-  if (error) return res.status(400).render('plan', { title: 'Get your GMAT score plan', questions: QUALIFY.QUESTIONS, error, form });
+  if (error) return res.status(400).render('plan', { title: 'Get your GMAT study plan', questions: QUALIFY.QUESTIONS, error, form });
   const lead = await db.insert('leads', { id: db.id(), type: 'plan', userId: req.user ? req.user.id : null, name: form.name, email: form.email,
     consent: form.consent, answers, source: clean(req.session.src, 20), status: 'new', createdAt: db.now() });
   const base = SEO.baseUrl(req), pl = QUALIFY.plan(answers, null), L = QUALIFY.label;
   await Promise.all([
-    MAIL.notify(`Score plan: ${lead.name} (goal ${pl.goalLabel})`, [['Name', lead.name], ['Email', lead.email], ['Goal', L('target', answers.target)], ['Programs', L('programs', answers.programs)],
+    MAIL.notify(`Study plan: ${lead.name} (goal ${pl.goalLabel})`, [['Name', lead.name], ['Email', lead.email], ['Goal', L('target', answers.target)], ['Programs', L('programs', answers.programs)],
       ['Quant now', L('level', answers.level)], ['Test date', L('date', answers.date)], ['Hours/week', L('hours', answers.hours)], ['Challenge', L('struggle', answers.struggle)],
       ['Quant target', `Q${pl.lo}–${pl.hi}`], ['Tips consent', lead.consent ? 'Yes' : 'No']], { replyTo: lead.email, link: `${base}/plan/${lead.id}` }),
-    MAIL.toStudent(lead.email, 'Your GMAT score plan', `Your GMAT score plan, ${lead.name}`, [
+    MAIL.toStudent(lead.email, 'Your GMAT study plan', `Your GMAT study plan, ${lead.name}`, [
       `To reach ${pl.goalLabel}, aim for Q${pl.lo}–${pl.hi} in Quant (roughly the ${pl.pLo}th–${pl.pHi}th percentile).`, pl.gapText, pl.timing,
-      'Next step: create your free account and book a free 1-on-1 call to talk the plan through. Your free GMAT Quant Playbook is linked on your plan page.'],
-      { url: `${base}/plan/${lead.id}`, label: 'View my score plan' }),
+      pl.recommend === 'coaching'
+        ? `Our recommendation: get coached, starting with a free 1-on-1 call with your tutor. ${pl.recReason}`
+        : `Our recommendation: study on your own with our book, GMAT Quant Mastery (${base}/book). ${pl.recReason}`,
+      `Your three options are on your plan page: study on your own with the book, book a free 1-on-1 call, or join the 4-week bootcamp. The free GMAT Quant Playbook is linked there too.`],
+      { url: `${base}/plan/${lead.id}`, label: 'View my study plan' }),
   ]);
-  await LIVE.action(req, 'plan', '/plan', `Score plan: goal ${pl.goalLabel}, target Q${pl.lo}–${pl.hi}`);
+  await LIVE.action(req, 'plan', '/plan', `Study plan: goal ${pl.goalLabel}, target Q${pl.lo}–${pl.hi}`);
   res.redirect(`/plan/${lead.id}`);
 }));
 app.get('/plan/:id', wrap(async (req, res, next) => {
@@ -402,7 +409,7 @@ app.get('/plan/:id', wrap(async (req, res, next) => {
   const lead = await db.get('leads', req.params.id);
   if (!lead) return next();
   const cohort = PROOF.view(await PROOF.getProof()).cohort;
-  res.render('plan-result', { title: 'Your GMAT score plan', lead, cohort, plan: QUALIFY.plan(lead.answers, cohort), label: QUALIFY.label, questions: QUALIFY.QUESTIONS });
+  res.render('plan-result', { title: 'Your GMAT study plan', lead, cohort, plan: QUALIFY.plan(lead.answers, cohort), label: QUALIFY.label, questions: QUALIFY.QUESTIONS });
 }));
 app.get('/privacy', (req, res) => res.render('privacy', { title: 'Privacy policy' }));
 app.get('/terms', (req, res) => res.render('terms', { title: 'Terms of use' }));
@@ -422,7 +429,7 @@ app.post('/guide', planLimiter, wrap(async (req, res) => {
     MAIL.notify(`Playbook download: ${lead.name}`, [['Name', lead.name], ['Email', lead.email], ['Tips consent', lead.consent ? 'Yes' : 'No'], ['Source', lead.source]], { replyTo: lead.email, link: `${base}/admin#leads` }),
     MAIL.toStudent(lead.email, 'Your free GMAT Quant Playbook', `Here's your Playbook, ${lead.name}`, [
       'Thanks for downloading The GMAT Quant Playbook. Read it in one sitting (about 20 minutes), then try the 8-question practice set with a 17-minute timer.',
-      `When you're ready, get your free GMAT score plan (2 minutes) at ${base}/plan and book a free 1-on-1 call with your tutor.`],
+      `When you're ready, get your free GMAT study plan (2 minutes) at ${base}/plan and book a free 1-on-1 call with your tutor.`],
       { url: `${base}${GUIDE_PDF}`, label: 'Download the Playbook (PDF)' }),
   ]);
   await LIVE.action(req, 'playbook', '/guide', 'Downloaded the GMAT Quant Playbook');
@@ -550,7 +557,7 @@ async function afterPurchase(req, order, live) {
     MAIL.toStudent(order.email, `Your copy of ${BOOK.TITLE}`, 'Your book is ready', [
       `Thank you for buying ${BOOK.TITLE}. Your copy is personalized with your email address. Use the link below to download it; you can download it ${BOOK.MAX_DL} times, so save the PDF somewhere safe.`,
       'Start with "How to use this book" and Chapter 1, keep an error log, and take Mock Exam 1 after Chapter 8.',
-      `Want a coach? Get your free GMAT score plan and book a free 1-on-1 call: ${base}/plan`],
+      `Want a coach? Get your free GMAT study plan and book a free 1-on-1 call: ${base}/plan`],
       { url: link, label: 'Download my book (PDF)' }),
     MAIL.notify(`Book sale: ${order.email} (${amount})`, [['Buyer', order.email], ['Name', order.name], ['Amount', amount], ['Order', order.id], ['Stripe session', order.sessionId]], { replyTo: order.email, link: `${base}/admin#orders` }),
     live ? LIVE.action(req, 'purchase', '/book', `Bought ${BOOK.TITLE} (${amount})`) : null,
@@ -737,7 +744,7 @@ app.post('/admin/session/:id', requireAuth, requireAdmin, wrap(async (req, res) 
     if (st) await MAIL.toStudent(st.email, 'Your free GMAT call is confirmed', `You're booked, ${st.name.split(' ')[0]}!`, [
       `Your free 1-on-1 GMAT Quant call is confirmed${bk.scheduledFor ? ' for ' + bk.scheduledFor : ''}.`,
       bk.zoomLink ? `Zoom link: ${bk.zoomLink}` : 'Your Zoom link will appear in your dashboard.',
-      'Bring your score plan and any questions. If you have read the Playbook, bring your practice-set results too.'],
+      'Bring your study plan and any questions. If you have read the Playbook, bring your practice-set results too.'],
       { url: `${SEO.baseUrl(req)}/dashboard#free-session`, label: 'Open my dashboard' });
   }
   flash(req, 'success', 'Free session updated.');

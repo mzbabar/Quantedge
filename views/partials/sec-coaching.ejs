@@ -1,0 +1,27 @@
+<% const T = proof.tutor, C = proof.cohort; const freeHref = user ? '/dashboard#free-session' : '/register?next=free'; %>
+<!-- ============ PATH 3: COACHING (free call → bootcamp) ============ -->
+<section class="v-section" id="coaching">
+  <div class="wrap">
+    <div class="v-head reveal">
+      <p class="eyebrow">Path 3 · Get coached</p>
+      <h2 class="v-h2">Talk to your tutor first. <em class="serif">Then decide.</em></h2>
+      <p class="v-sub">Coaching starts with a free conversation, not a sales pitch. If you enjoy it and the bootcamp fits your goal, you can set up your sessions right on the call.</p>
+    </div>
+    <ol class="co-steps">
+      <li class="reveal">
+        <span class="v-step-n">01</span>
+        <h3>Free 1-on-1 call <span class="co-price">Free · 30 minutes on Zoom</span></h3>
+        <p>We review your study plan, work a few timed questions together, find where you lose points, and agree on the fastest route to your target score<%= T ? ' with ' + T.first : '' %>.</p>
+        <a class="btn v-btn-gold" href="<%= freeHref %>">Book my free 1-on-1 call</a>
+        <p class="small muted co-note">Free account needed to pick your times · No payment details</p>
+      </li>
+      <li class="reveal">
+        <span class="v-step-n">02</span>
+        <h3>4-week live bootcamp <span class="co-price"><%= site.bootcampPrice %> · 8 live classes</span></h3>
+        <p>A small group, a real tutor, weekly timed practice sets and ask-the-tutor support, finishing with a full Quant review before test day<%= C ? '. Next cohort starts ' + C.date : '' %>.</p>
+        <a class="btn v-btn-navy" href="#bootcamp">See the bootcamp</a>
+        <p class="small muted co-note">Small group · real tutor · recordings of every class</p>
+      </li>
+    </ol>
+  </div>
+</section>

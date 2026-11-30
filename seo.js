@@ -22,8 +22,8 @@ const FAQ = [
 // Public pages that should be indexed, with their search titles and descriptions.
 const PAGES = {
   '/': {
-    title: 'GMAT Quant Tutoring & 4-Week Bootcamp on Zoom | MZB Academy',
-    description: 'Live GMAT Quant coaching on Zoom. Free 1-on-1 session, free Quant score check, a full-length timed practice test, and a 4-week GMAT Focus bootcamp.',
+    title: 'GMAT Quant Prep: Free Study Plan, Self-Study Book & Live Coaching | MZB Academy',
+    description: 'GMAT Focus Quant prep three ways: a free 2-minute study plan with your target score, the GMAT Quant Mastery self-study book, or a free 1-on-1 call and a 4-week live bootcamp on Zoom.',
     priority: '1.0', changefreq: 'weekly',
   },
   '/practice-test': {
@@ -32,8 +32,8 @@ const PAGES = {
     priority: '0.9', changefreq: 'monthly',
   },
   '/plan': {
-    title: 'Free GMAT Score Plan: Find the Quant Score You Need | MZB Academy',
-    description: 'Answer 6 quick questions about your target GMAT score, schools and test date. See the Quant score you should aim for, your gap, and a step-by-step plan.',
+    title: 'Free GMAT Study Plan: Find the Quant Score You Need | MZB Academy',
+    description: 'Answer 6 quick questions about your target GMAT score, schools and test date. See the Quant score you should aim for, your gap, your timeline and the prep path we recommend.',
     priority: '0.9', changefreq: 'monthly',
   },
   '/guide': {
@@ -45,6 +45,16 @@ const PAGES = {
     title: 'GMAT Quant Mastery (PDF Book): 338 Questions + 4 Mock Exams | MZB Academy',
     description: 'The complete GMAT Focus Quant prep book: 16 lessons with step-by-step solutions, 338 original practice questions, and 4 full 21-question mock exams. Instant PDF download.',
     priority: '0.9', changefreq: 'monthly',
+  },
+  '/coaching': {
+    title: 'GMAT Quant Coaching: Free 1-on-1 Call + 4-Week Live Bootcamp | MZB Academy',
+    description: 'Talk through your GMAT Quant goal on a free 30-minute call with your tutor, then join a small-group 4-week live bootcamp on Zoom: 8 classes, timed practice and tutor support.',
+    priority: '0.9', changefreq: 'monthly',
+  },
+  '/tools': {
+    title: 'Free GMAT Quant Tools: Study Plan, Playbook, Score Check & Practice Test | MZB Academy',
+    description: 'Free GMAT Focus Quant resources: a 2-minute study plan, the GMAT Quant Playbook PDF, a 12-question score check and a full 21-question practice test.',
+    priority: '0.8', changefreq: 'monthly',
   },
   '/contact': { title: 'Contact MZB Academy | GMAT Quant Coaching', description: 'Questions about GMAT Quant coaching, the free 1-on-1 call or the 4-week bootcamp? Send us a message and we will reply by email.', priority: '0.4', changefreq: 'yearly' },
   '/privacy': { title: 'Privacy Policy | MZB Academy', description: 'How MZB Academy collects, uses and protects your information.', priority: '0.2', changefreq: 'yearly' },
@@ -176,7 +186,9 @@ function routes(app, site) {
 - [Home: GMAT Quant coaching and bootcamp](${base}/): what the GMAT Quant section tests, how coaching works, the 4-week bootcamp curriculum and price, FAQ.
 - [Free full-length GMAT Quant practice test](${base}/practice-test): 21 questions, 45 minutes, real test rules (one question at a time, bookmarks, review and edit up to 3 answers). Free account required.
 - [Free GMAT Quant score check](${base}/quiz): 12 timed questions with a practice score range, weak topics and step-by-step solutions. No sign-up.
-- [Get your GMAT score plan](${base}/plan): a 2-minute quiz that shows the Quant score to aim for and a step-by-step plan.
+- [Free GMAT tools](${base}/tools): study plan, Playbook PDF, 12-question score check, full practice test.
+- [GMAT Quant coaching](${base}/coaching): free 1-on-1 call with a tutor, then a 4-week live small-group bootcamp.
+- [Get your GMAT study plan](${base}/plan): a free 2-minute quiz that shows the Quant score to aim for, the gap, and a recommended path (self-study book or coaching).
 - [Free GMAT Quant Playbook (PDF)](${base}/guide): a self-study guide with a pacing plan, core concepts and a 2-week study plan.
 - [GMAT Quant Mastery (PDF book)](${base}/book): 16 lessons with worked solutions, 338 original questions and 4 full mock exams, ${require('./book').priceLabel()}.
 - [Book a free 1-on-1 Zoom session](${base}/free): During your free class, you'll get the option to set up your bootcamp sessions.

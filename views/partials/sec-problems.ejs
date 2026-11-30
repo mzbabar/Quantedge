@@ -1,0 +1,22 @@
+<!-- ============ SOUND FAMILIAR ============ -->
+<section class="v-section v-dark" id="problems">
+  <div class="wrap">
+    <div class="v-head reveal">
+      <p class="eyebrow v-eyebrow-gold">Sound familiar?</p>
+      <h2 class="v-h2">Most GMAT Quant points aren't lost to hard math. <em class="serif">They're lost to these.</em></h2>
+    </div>
+    <div class="p-grid">
+      <% [
+        ['clock', 'You run out of time', 'You understand the questions, but by question 15 the clock is winning and you start guessing.'],
+        ['x', 'Careless mistakes', 'You get questions wrong that you know how to solve: a misread word, a dropped sign.'],
+        ['chart', 'Your score has plateaued', 'More practice questions, same score. Doing more of the same isn\'t moving the number.'],
+        ['hash', 'Math feels rusty', 'It\'s been years since you did algebra by hand, and no calculator makes it worse.'],
+        ['route', 'Word problems freeze you', 'Rates, work, mixtures: you spend two minutes just figuring out how to set them up.'],
+        ['users', 'You\'re studying alone', 'No one to check your approach, show you a faster method or keep you on schedule.'],
+      ].forEach(([ic, h, p]) => { %>
+      <article class="p-card reveal"><div class="v-ico v-ico-sm"><%- include('icon', { name: ic }) %></div><h3><%= h %></h3><p><%= p %></p></article>
+      <% }) %>
+    </div>
+    <p class="p-turn reveal">Every one of these is fixable. The fix isn't more questions. <b>It's the right strategy, the right habits and the right environment.</b></p>
+  </div>
+</section>

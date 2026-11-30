@@ -68,7 +68,7 @@ Without `DATABASE_URL`, data is saved to `data/db.json`. Paste your Neon `DATABA
 - After deploying: add the site to Google Search Console and Bing Webmaster Tools (Bing also powers ChatGPT search), verify ownership, and submit `https://YOUR-DOMAIN/sitemap.xml`.
 
 ## Sales funnel (v3)
-- **Score plan** (`/plan`): 6 questions → target Quant range, percentile, gap, timeline → "Create my free account & book my call" (registration is pre-filled from the plan).
+- **Study plan** (`/plan`): 6 questions → target Quant range, percentile, gap, timeline → "Create my free account & book my call" (registration is pre-filled from the plan).
 - **Free Playbook** (`/guide`): name + email → download `public/downloads/mzb-gmat-quant-playbook.pdf` (16 pages, original questions).
 - **Tutor profile** (`/admin#tutor`): once a name is saved, the tutor card appears in the home page hero and a "Meet your tutor" section appears. Empty = hidden.
 - **Cohort** (`/admin#cohort`): start date, seats, seats taken, schedule → cohort chip, seats-left bar and sticky countdown bar. Hides itself after the start date.
@@ -81,11 +81,11 @@ Set these in Vercel → Settings → Environment Variables, then redeploy:
 - `NOTIFY_EMAIL` = `training@mzbacademy.com` (default) — every site notification
 - `CONTACT_EMAIL` = `support@mzbacademy.com` (default) — shown as the contact address; receives the /contact form
 
-Notifications to training@: new account, score plan, Playbook download, free-call request, bootcamp registration, student question (reply-to = the student).
-Emails to students (reply-to = support@): welcome, score plan, Playbook link, free call confirmed (when you set status "scheduled" in /admin), tutor reply.
+Notifications to training@: new account, study plan, Playbook download, free-call request, bootcamp registration, student question (reply-to = the student).
+Emails to students (reply-to = support@): welcome, study plan, Playbook link, free call confirmed (when you set status "scheduled" in /admin), tutor reply.
 
 ## Sign-up protection
-- Bot check on sign-up, score plan, Playbook and contact forms: hidden honeypot field + signed time stamp (rejects submissions faster than 3 s or forged). Blocked attempts appear in the admin live feed as "Bot blocked".
+- Bot check on sign-up, study plan, Playbook and contact forms: hidden honeypot field + signed time stamp (rejects submissions faster than 3 s or forged). Blocked attempts appear in the admin live feed as "Bot blocked".
 - Optional Cloudflare Turnstile (free "verify you are human" box): create a widget at dash.cloudflare.com → Turnstile for your domain, then set `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` in Vercel and redeploy.
 - Email domains that can't receive mail are rejected on all forms.
 - Sign-up requires a future GMAT test date (within 2 years) and a valid GMAT Focus target score (205–805, ending in 5).

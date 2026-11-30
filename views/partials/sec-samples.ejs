@@ -1,0 +1,27 @@
+<% const L = 'ABCDE'; %>
+<!-- ============ SAMPLE QUESTIONS ============ -->
+<section id="samples" class="v-section">
+  <div class="wrap">
+    <div class="v-head reveal">
+      <p class="eyebrow">Try it now</p>
+      <h2 class="v-h2">Two questions. <em class="serif">See how we teach.</em></h2>
+      <p class="v-sub">Original GMAT-style questions from our bootcamp practice sets. Give yourself about 2 minutes each, no calculator, then open the step-by-step solution.</p>
+    </div>
+    <div class="sample-grid">
+    <% samples.forEach(s => { %>
+      <article class="card sample reveal">
+        <div class="sample-meta"><span class="tag tag-class">Sample <%= s.n %></span><span class="small muted"><%= s.topic %> · target <%= s.time %></span></div>
+        <p class="sample-q"><%= s.q %></p>
+        <ol class="choices"><% s.choices.forEach((c, i) => { %><li><span class="letter"><%= L[i] %></span><%= c %></li><% }) %></ol>
+        <details class="solution">
+          <summary>Show answer &amp; step-by-step solution</summary>
+          <p class="answer">Answer: (<%= L[s.ans] %>) <%= s.choices[s.ans] %></p>
+          <div class="concept"><strong>Concept: <%= s.concept %></strong><br><%= s.idea %></div>
+          <ol class="sol-steps"><% s.steps.forEach(st => { %><li><%= st %></li><% }) %></ol>
+          <p class="tip"><strong><%= s.tipLabel %>:</strong> <%= s.tip %></p>
+        </details>
+      </article>
+    <% }) %>
+    </div>
+  </div>
+</section>

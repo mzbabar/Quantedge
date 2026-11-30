@@ -1,0 +1,43 @@
+<% const T = proof.tutor, C = proof.cohort; const freeHref = user ? '/dashboard#free-session' : '/register?next=free'; %>
+<% const featured = proof.testimonials[0], rest = proof.testimonials.slice(1, 7); %>
+<% if (proof.hasAny) { %>
+<!-- ============ RESULTS: shown only when real social proof is added in /admin ============ -->
+<section class="v-section v-results" id="results">
+  <div class="wrap">
+    <div class="v-head reveal">
+      <p class="eyebrow">Real students. Real results.</p>
+      <h2 class="v-h2">Don't take our word for it. <em class="serif">Take theirs.</em></h2>
+    </div>
+    <% if (featured) { %>
+    <figure class="v-featured reveal">
+      <% if (featured.before && featured.after) { %><div class="v-gain v-gain-lg"><span><%= featured.before %></span><%- include('icon', { name: 'arrow' }) %><b><%= featured.after %></b></div><% } %>
+      <blockquote>“<%= featured.quote %>”</blockquote>
+      <figcaption><% if (featured.photo) { %><img src="<%= featured.photo %>" alt="" width="56" height="56" loading="lazy"><% } %><span><b><%= featured.name %></b><% if (featured.detail) { %><br><%= featured.detail %><% } %></span></figcaption>
+    </figure>
+    <% } %>
+    <% if (proof.video) { %>
+    <div class="v-video reveal">
+      <div class="v-video-frame"><iframe src="https://www.youtube-nocookie.com/embed/<%= proof.video %>?rel=0" title="<%= proof.videoTitle %>" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+      <p class="v-video-cap"><%= proof.videoTitle %></p>
+    </div>
+    <% } %>
+    <% if (rest.length) { %>
+    <div class="v-quotes">
+      <% rest.forEach(t => { %>
+      <figure class="v-quote reveal">
+        <% if (t.before && t.after) { %><div class="v-gain"><span><%= t.before %></span><%- include('icon', { name: 'arrow' }) %><b><%= t.after %></b></div><% } %>
+        <blockquote>“<%= t.quote %>”</blockquote>
+        <figcaption><% if (t.photo) { %><img src="<%= t.photo %>" alt="" width="44" height="44" loading="lazy"><% } %><span><b><%= t.name %></b><% if (t.detail) { %><br><%= t.detail %><% } %></span></figcaption>
+      </figure>
+      <% }) %>
+    </div>
+    <% } %>
+    <% if (proof.stats.length) { %>
+    <div class="v-results-stats reveal"><% proof.stats.forEach(st => { %><div><span><%= st.value %></span><%= st.label %></div><% }) %></div>
+    <% } %>
+    <% if (proof.schools.length) { %>
+    <div class="v-schools reveal"><p>Our students are headed to</p><ul><% proof.schools.forEach(sc => { %><li><%= sc %></li><% }) %></ul></div>
+    <% } %>
+  </div>
+</section>
+<% } %>

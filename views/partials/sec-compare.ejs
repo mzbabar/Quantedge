@@ -1,0 +1,26 @@
+<!-- ============ COMPARISON ============ -->
+<section class="v-section" id="compare">
+  <div class="wrap">
+    <div class="v-head reveal">
+      <p class="eyebrow">Why MZB Academy</p>
+      <h2 class="v-h2">Live teaching where it matters most, <em class="serif">without the private-tutor price.</em></h2>
+    </div>
+    <% const Y = '<span class="cmp-y" aria-label="Yes">✓</span>', N = '<span class="cmp-n" aria-label="No">✕</span>';
+       const rows = [
+         ['Live classes with a real tutor', Y, 'Often an extra cost', N],
+         ['Built for the GMAT Focus Quant section', Y, 'Usually', 'Varies'],
+         ['Small groups, questions answered live', Y, 'Varies', N],
+         ['Free 1-on-1 planning call', Y, 'Varies', N],
+         ['Full-length timed Quant test with pacing analysis', Y, 'Usually', 'Varies'],
+         ['Ask-the-tutor support between classes', Y, 'Varies', N],
+         ['Cost of live teaching', '<b>' + site.bootcampPrice + '</b> for 8 live classes', 'Private tutoring often $165–$200+ an hour', 'Low, but no live teaching'],
+       ]; %>
+    <div class="cmp-wrap reveal">
+      <table class="cmp">
+        <thead><tr><th></th><th class="cmp-us"><%- include('mark') %><span>MZB Academy</span></th><th>Big-brand courses</th><th>Self-study books &amp; apps</th></tr></thead>
+        <tbody><% rows.forEach(r => { %><tr><th scope="row"><%= r[0] %></th><td class="cmp-us"><%- r[1] %></td><td><%- r[2] %></td><td><%- r[3] %></td></tr><% }) %></tbody>
+      </table>
+    </div>
+    <p class="small muted cmp-note">Big-brand comparisons are general and vary by provider and package. Tutoring rates from published 2026 GMAT prep price reviews.</p>
+  </div>
+</section>

@@ -44,13 +44,7 @@
     <p>You're ready for harder material. Our bootcamp's later weeks focus on high-difficulty questions and pacing.</p>
     <% } %>
 
-    <div class="card result-cta">
-      <div>
-        <h3>Want a plan built around these results?</h3>
-        <p class="muted">In a free 30-minute Zoom session we'll go through the questions you missed and map a study plan to your target score.</p>
-      </div>
-      <a class="btn" href="<%= user ? '/dashboard#free-session' : '/register?next=free' %>">Book my free session</a>
-    </div>
+    <%- include('partials/next-paths', { rec: a.correct >= 9 ? 'book' : 'coaching', heading: 'What to do next', sub: a.correct >= 9 ? 'You have a strong base: the book\'s harder lessons and mock exams can take you the rest of the way.' : 'A free 30-minute call is the fastest way to turn these weak topics into points. Or start with your free study plan.' }) %>
 
     <h2>Answers &amp; step-by-step solutions</h2>
     <% questions.forEach((q, i) => {
@@ -78,7 +72,7 @@
     </article>
     <% }) %>
 
-    <p class="center"><a href="/quiz">Retake the score check</a> · <a href="/#bootcamp">See the 4-week bootcamp</a></p>
+    <p class="center"><a href="/quiz">Retake the score check</a> · <a href="/tools">All free tools</a> · <a href="/coaching">How coaching works</a></p>
   </div>
 </section>
 <%- include('partials/footer') %>

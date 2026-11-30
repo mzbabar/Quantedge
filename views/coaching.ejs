@@ -1,0 +1,25 @@
+<%- include('partials/header') %>
+<% const freeHref = user ? '/dashboard#free-session' : '/register?next=free'; const C = proof.cohort; %>
+<section class="g-hero">
+  <div class="wrap narrow center">
+    <p class="eyebrow v-eyebrow-gold">Path 3 · Get coached</p>
+    <h1 class="g-h1">Free 1-on-1 call. <em class="serif">Then the bootcamp.</em></h1>
+    <p class="g-lead">Start with a free 30-minute call with your tutor to set your goal and plan. If it fits, join the 4-week live bootcamp: small group, real tutor, every Quant topic.</p>
+    <div class="v-cta-row v-center"><a class="btn v-btn-gold btn-lg" href="<%= freeHref %>">Book my free 1-on-1 call</a></div>
+    <p class="v-micro">No study plan yet? <a class="v-link-light" href="/plan">Get it free first (2 minutes)</a><% if (C) { %> · Next cohort starts <%= C.date %><% } %></p>
+  </div>
+</section>
+
+<%- include('partials/sec-coaching') %>
+<%- include('partials/sec-tutor') %>
+<%- include('partials/sec-bootcamp') %>
+<%- include('partials/sec-results') %>
+<%- include('partials/sec-compare') %>
+<section class="v-section v-ivory">
+  <div class="wrap">
+    <%- include('partials/next-paths', { hide: 'coaching', heading: 'Not ready for coaching? <em class="serif">Start here.</em>', sub: 'Get your free study plan, or study on your own with the book. You can add coaching any time.' }) %>
+  </div>
+</section>
+<%- include('partials/sec-cohort-bar') %>
+<script src="/site.js" defer></script>
+<%- include('partials/footer') %>

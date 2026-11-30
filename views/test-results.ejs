@@ -48,13 +48,7 @@
     <p class="small muted"><span class="rv-dot rv-ok"></span> correct <span class="rv-dot rv-bad"></span> incorrect<% if (slow.length) { %> · Over 3 minutes: Q<%= slow.map(i => i + 1).join(', Q') %><% } %></p>
     <% } %>
 
-    <div class="card result-cta">
-      <div>
-        <h3><%= weak.length ? 'Turn your weak topics into points' : 'Ready to push for a top score?' %></h3>
-        <p class="muted"><%= weak.length ? 'Below 60% in ' + (weak.length > 1 ? weak.slice(0, -1).map(c => c.category).join(', ') + ' and ' + weak[weak.length - 1].category : weak[0].category) + '. ' : '' %>In a free 30-minute Zoom session we'll go through this test with you and build a study plan to your target score.</p>
-      </div>
-      <a class="btn" href="/dashboard#free-session">Book my free session</a>
-    </div>
+    <%- include('partials/next-paths', { rec: weak.length > 1 ? 'coaching' : 'book', heading: weak.length ? 'Turn your weak topics into points' : 'Ready to push for a top score?', sub: (weak.length ? 'Below 60% in ' + (weak.length > 1 ? weak.slice(0, -1).map(c => c.category).join(', ') + ' and ' + weak[weak.length - 1].category : weak[0].category) + '. ' : '') + 'Pick the path that fits: the book for self-study, or a free 1-on-1 call to review this test with your tutor.' }) %>
 
     <h2>Answers &amp; step-by-step solutions</h2>
     <% questions.forEach((q, i) => { const mine = a.answers[i]; const ok = mine === q.answer; %>

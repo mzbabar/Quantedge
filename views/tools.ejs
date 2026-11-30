@@ -1,0 +1,18 @@
+<%- include('partials/header') %>
+<section class="g-hero">
+  <div class="wrap narrow center">
+    <p class="eyebrow v-eyebrow-gold">Path 1 · Start free</p>
+    <h1 class="g-h1">Free GMAT Quant <em class="serif">tools</em></h1>
+    <p class="g-lead">Start with your free study plan, then measure your level and start practicing. No payment details, ever.</p>
+    <div class="v-cta-row v-center"><a class="btn v-btn-gold btn-lg" href="/plan">Get my free study plan</a></div>
+  </div>
+</section>
+
+<%- include('partials/sec-free') %>
+<section class="v-section">
+  <div class="wrap">
+    <%- include('partials/next-paths', { hide: 'free', heading: 'Ready to go further? <em class="serif">Pick your path.</em>', sub: 'Study on your own with the book, or talk to your tutor on a free 1-on-1 call.' }) %>
+  </div>
+</section>
+<script src="/site.js" defer></script>
+<%- include('partials/footer') %>

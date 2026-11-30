@@ -1,0 +1,30 @@
+<%#
+  "What's next" block for the end of every funnel page.
+  locals: rec ('free' | 'book' | 'coaching') to mark one as recommended, hide (one of those keys) to leave out,
+          heading, sub, leadId (pre-fills sign-up), dark (true on dark sections)
+%>
+<%
+  const _rec = locals.rec || '', _hide = locals.hide || '';
+  const _free = user ? '/dashboard#free-session' : ('/register?next=free' + (locals.leadId ? '&lead=' + locals.leadId : ''));
+  const _paths = [
+    { k: 'free', step: 'Start free', h: 'Your GMAT study plan', p: 'Free', d: 'See your target Quant score, your gap and what to study first.', cta: 'Get my free study plan', href: '/plan', sub: ['Free tools', '/tools'] },
+    { k: 'book', step: 'Study on your own', h: 'GMAT Quant Mastery', p: bookPrice, d: '16 lessons, 338 questions with full explanations, 4 mock exams.', cta: 'See the book', href: '/book', sub: ['Free 10-page sample', '/book/sample'] },
+    { k: 'coaching', step: 'Get coached', h: 'Free 1-on-1 call → bootcamp', p: 'Free call', d: 'Talk through your goal with your tutor, then join the 4-week live bootcamp if it fits.', cta: 'Book my free 1-on-1 call', href: _free, sub: ['How coaching works', '/coaching'] },
+  ].filter(x => x.k !== _hide);
+%>
+<div class="np<%= locals.dark ? ' np-dark' : '' %>">
+  <% if (locals.heading) { %><h2 class="np-h"><%- locals.heading %></h2><% } %>
+  <% if (locals.sub) { %><p class="np-sub"><%= locals.sub %></p><% } %>
+  <div class="np-grid np-<%= _paths.length %>">
+    <% _paths.forEach(x => { %>
+    <article class="np-card<%= x.k === _rec ? ' np-rec' : '' %>">
+      <% if (x.k === _rec) { %><span class="np-badge">Recommended for you</span><% } %>
+      <p class="np-step"><%= x.step %></p>
+      <h3><%= x.h %> <span><%= x.p %></span></h3>
+      <p><%= x.d %></p>
+      <a class="btn btn-sm <%= x.k === _rec ? 'v-btn-gold' : 'v-btn-navy' %>" href="<%= x.href %>"><%= x.cta %></a>
+      <a class="np-link" href="<%= x.sub[1] %>"><%= x.sub[0] %> →</a>
+    </article>
+    <% }) %>
+  </div>
+</div>

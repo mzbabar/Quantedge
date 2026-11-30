@@ -5,7 +5,7 @@
 %>
 <section class="pr-hero">
   <div class="wrap narrow">
-    <p class="eyebrow v-eyebrow-gold">Your GMAT score plan · <%= lead.name %></p>
+    <p class="eyebrow v-eyebrow-gold">Your GMAT study plan · <%= lead.name %></p>
     <h1 class="pr-h1">To reach <em class="serif"><%= plan.goalLabel %></em>, aim for <span class="pr-big">Q<%= plan.lo %>–<%= plan.hi %></span> in Quant.</h1>
     <p class="pr-sub">That's roughly the <b><%= plan.pLo %>th–<%= plan.pHi %>th percentile</b> of GMAT Quant test-takers.</p>
 
@@ -37,22 +37,14 @@
     </div>
     <% } %>
 
-    <h2 class="pr-h2">Your next <em class="serif">steps</em></h2>
-    <ol class="pr-steps">
-      <% plan.steps.forEach(st => { %><li><b><%= st.t %></b><span><%= st.d %></span></li><% }) %>
-    </ol>
-
-    <div class="pr-cta">
-      <div>
-        <p class="eyebrow v-eyebrow-gold">Recommended next step</p>
-        <h3>Talk through this plan on a free 1-on-1 call</h3>
-        <p>30 minutes on Zoom with your tutor. We'll check your target, work a few timed questions together and map the fastest route to test day. If it's a fit, you can set up your bootcamp sessions on the call.</p>
-        <div class="v-cta-row">
-          <a class="btn v-btn-gold" href="<%= callHref %>"><%= user ? 'Book my free call' : 'Create my free account & book my call' %></a>
-          <a class="btn v-btn-ghost" href="/downloads/mzb-gmat-quant-playbook.pdf" download>Download the free Playbook</a>
-        </div>
-        <p class="pr-micro">No payment details · Takes 1 minute to set up</p>
-      </div>
+    <h2 class="pr-h2">How to close the gap: <em class="serif">your options</em></h2>
+    <p class="pr-rec"><%- include('partials/icon', { name: 'target' }) %><span><b>Our recommendation:</b> <%= plan.recommend === 'coaching' ? 'get coached, starting with a free 1-on-1 call.' : 'study on your own with the book.' %> <%= plan.recReason %></span></p>
+    <%- include('partials/next-paths', { rec: plan.recommend, hide: 'free', leadId: lead.id }) %>
+    <div class="pr-free">
+      <b>Free, whichever path you choose:</b>
+      <a href="/downloads/mzb-gmat-quant-playbook.pdf" download>GMAT Quant Playbook (PDF)</a> ·
+      <a href="/practice-test">Full practice test</a> ·
+      <a href="/quiz">12-question score check</a>
     </div>
 
     <details class="pr-answers">

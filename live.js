@@ -1,6 +1,6 @@
 // Live activity for /admin: who is on the site right now, pages viewed, scroll depth, clicks and key actions.
 // - Page views, scroll depth (25/50/75/100%) and button clicks come from /track.js via a small beacon to POST /t.
-// - Key actions (score plan, Playbook, sign-up, free-call request, bootcamp, contact) are logged by the server.
+// - Key actions (study plan, Playbook, sign-up, free-call request, bootcamp, contact) are logged by the server.
 // - Location is the approximate city from Vercel's request headers. No IP address is stored.
 // - Events are kept for 48 hours, then deleted automatically.
 const crypto = require('crypto');
@@ -30,7 +30,7 @@ async function save(req, ev) {
   await db.insert('activity', { id: db.id(), createdAt: db.now(), sid: sid(req), ...where(req), ...ev });
 }
 
-// Server-side key actions, e.g. live.action(req, 'plan', '/plan', 'Score plan: goal 705–745').
+// Server-side key actions, e.g. live.action(req, 'plan', '/plan', 'Study plan: goal 705–745').
 async function action(req, type, path, detail) {
   try { if (!skip(req)) await save(req, { type, path: clean(path, 200), detail: clean(detail, 120) }); }
   catch (e) { console.error('live action:', e.message); }

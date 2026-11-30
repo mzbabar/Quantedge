@@ -1,0 +1,12 @@
+<% const T = proof.tutor, C = proof.cohort; const freeHref = user ? '/dashboard#free-session' : '/register?next=free'; %>
+<% if (C && !C.full) { %>
+<!-- ============ STICKY COHORT BAR ============ -->
+<div class="c-bar" id="cohort-bar" data-start="<%= C.iso %>">
+  <div class="wrap c-bar-inner">
+    <span class="c-bar-live"><span class="v-dot"></span>Next cohort · <%= C.date %></span>
+    <% if (C.left !== null) { %><span class="c-bar-seats"><b><%= C.left %></b> of <%= C.seats %> seats left</span><% } %>
+    <span class="c-bar-count" id="cohort-count"><b><%= C.days %></b> days to go</span>
+    <a class="btn v-btn-gold btn-sm" href="/plan">Get my study plan</a>
+  </div>
+</div>
+<% } %>
