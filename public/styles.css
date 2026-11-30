@@ -874,3 +874,9 @@ details.del-all summary { color: #B42318; }
 .verify-banner form { margin: 0; }
 .verify-note { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; background: #FFF6E5; color: #6B4F14; font-size: .92rem; }
 .form.is-locked { opacity: .5; pointer-events: none; }
+/* Wide admin tables: wrap long emails/names so more columns fit; show a scroll hint */
+#students td, #leads td { overflow-wrap: anywhere; }
+#students td:nth-child(3), #leads td:nth-child(5) { min-width: 180px; max-width: 260px; }
+.del summary { display: inline-block; padding: 3px 10px; border: 1px solid #F1C4BF; border-radius: 999px; background: #FDF0EE; }
+.del[open] summary { border-color: var(--line); background: #fff; }
+#students td:nth-child(3), #leads td:nth-child(5) { white-space: normal; overflow-wrap: anywhere; width: 230px; min-width: 170px; }

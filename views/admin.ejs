@@ -170,9 +170,10 @@
       <p class="small muted">People who took the 2-minute score plan or downloaded the free Playbook. Follow up about the free call. Emails are for following up about the free session; only email marketing tips to people marked ✓ for consent.</p>
       <% if (!leads.length) { %><p class="muted">None yet.</p><% } else { %>
       <div class="table-wrap"><table>
-        <tr><th>Date</th><th>Source</th><th>Name</th><th>Email</th><th>Goal</th><th>Quant now</th><th>Test date</th><th>Challenge</th><th>Tips ok</th><th>Status</th><th></th></tr>
+        <tr><th>Delete</th><th>Date</th><th>Source</th><th>Name</th><th>Email</th><th>Goal</th><th>Quant now</th><th>Test date</th><th>Challenge</th><th>Tips ok</th><th>Status</th></tr>
         <% leads.slice().sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt))).forEach(l => { const a = l.answers || {}; const isGuide = l.type === 'guide'; %>
         <tr>
+          <td><details class="del"><summary>Delete</summary><form method="post" action="/admin/lead/<%= l.id %>/delete" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger">Yes, delete</button></form></details></td>
           <td><%= fmt(l.createdAt) %></td><td><span class="tag"><%= isGuide ? 'Playbook' : 'Score plan' %></span></td>
           <td><% if (isGuide) { %><%= l.name %><% } else { %><a href="/plan/<%= l.id %>"><%= l.name %></a><% } %></td><td><%= l.email %></td>
           <td><%= planLabel('target', a.target) || '—' %></td><td><%= planLabel('level', a.level) || '—' %></td><td><%= planLabel('date', a.date) || '—' %></td><td><%= planLabel('struggle', a.struggle) || '—' %></td>
@@ -180,7 +181,6 @@
           <td><form method="post" action="/admin/lead/<%= l.id %>" class="inline lead-status"><input type="hidden" name="_csrf" value="<%= csrf %>">
             <select name="status"><% ['new', 'contacted', 'booked', 'enrolled', 'not a fit'].forEach(o => { %><option <%= (l.status || 'new') === o ? 'selected' : '' %>><%= o %></option><% }) %></select>
             <button class="btn btn-sm">Save</button></form></td>
-          <td><details class="del"><summary>Delete</summary><form method="post" action="/admin/lead/<%= l.id %>/delete" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger">Yes, delete</button></form></details></td>
         </tr>
         <% }) %>
       </table></div>
@@ -323,9 +323,8 @@
       <p class="small muted">Deleting a student also deletes their free session request, bootcamp registration, questions and practice results. Score-plan and Playbook leads stay in the Leads list.</p>
       <% if (!students.length) { %><p class="muted">None yet.</p><% } else { %>
       <div class="table-wrap"><table>
-        <tr><th>Name</th><th>Email</th><th>Confirmed</th><th>Phone</th><th>Test date</th><th>Target</th><th>Came from</th><th>Joined</th><th></th></tr>
-        <% students.forEach(s => { %><tr><td><%= s.name %></td><td><%= s.email %></td><td><%= s.emailVerified === false ? 'Not yet' : (s.verifiedAt ? '✓' : '—') %></td><td><%= s.phone %></td><td><%= s.testDate %></td><td><%= s.targetScore %></td><td><%= s.source || '—' %></td><td><%= fmt(s.createdAt) %></td>
-          <td><details class="del"><summary>Delete</summary><form method="post" action="/admin/student/<%= s.id %>/delete" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger">Yes, delete</button></form></details></td></tr><% }) %>
+        <tr><th>Delete</th><th>Name</th><th>Email</th><th>Confirmed</th><th>Phone</th><th>Test date</th><th>Target</th><th>Came from</th><th>Joined</th></tr>
+        <% students.forEach(s => { %><tr><td><details class="del"><summary>Delete</summary><form method="post" action="/admin/student/<%= s.id %>/delete" class="inline"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-sm btn-danger">Yes, delete</button></form></details></td><td><%= s.name %></td><td><%= s.email %></td><td><%= s.emailVerified === false ? 'Not yet' : (s.verifiedAt ? '✓' : '—') %></td><td><%= s.phone %></td><td><%= s.testDate %></td><td><%= s.targetScore %></td><td><%= s.source || '—' %></td><td><%= fmt(s.createdAt) %></td></tr><% }) %>
       </table></div>
       <details class="del del-all"><summary>Clear all students…</summary>
         <form method="post" action="/admin/students/clear" class="clear-form"><input type="hidden" name="_csrf" value="<%= csrf %>">
