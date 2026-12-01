@@ -6,6 +6,8 @@ const LEARN = require('./learn');
 
 // Set SITE_URL in Vercel to your live address (e.g. https://mzbacademy.com) so canonical links,
 // the sitemap and share previews always point to one domain. Falls back to the request's host.
+// The brand used in titles, structured data and AI files. (A SITE_NAME in Vercel is kept only as an alternate name.)
+const BRAND = 'MZB Academy';
 const IS_PREVIEW = process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'production';
 const BUILD_DATE = new Date().toISOString().slice(0, 10);
 
@@ -16,52 +18,64 @@ const FAQ = [
   ['How is the GMAT Quant section scored?', 'The Quant section is scored from 60 to 90, and the total GMAT score ranges from 205 to 805. All three sections count equally toward the total.'],
   ['Is the free session really free?', "Yes. It's a 30-minute 1-on-1 Zoom call with no payment details and no obligation to join the bootcamp."],
   ['How do I schedule my bootcamp sessions?', "During your free class, you'll get the option to set up your bootcamp sessions. We'll pick class times that fit your schedule and test date."],
-  ['What if I miss a live class?', 'Recordings and practice sets are posted to your secure student dashboard.'],
+  ['What if I miss a live class?', 'The practice sets and class materials are posted to your secure student dashboard, and you can send your tutor questions there between classes.'],
   ['When should I start preparing?', 'Ideally 6 to 10 weeks before your test date, so you finish the bootcamp with time left for full-length practice tests.'],
+  ['Do you offer online GMAT tutoring?', 'Yes. Start with a free 30-minute 1-on-1 Zoom call with your tutor, then join the 4-week live small-group bootcamp if it fits your goals.'],
+  ['What GMAT score do I need for MBA admissions?', 'It depends on your schools. Check each program\'s class profile for its median GMAT score and aim at or above it. Our free study plan turns your goal into a Quant target.'],
+  ['Should I take the GMAT or the GRE for an MBA?', 'Most business schools accept both. The GMAT is the business-school standard, has no essay and lets you choose the section order. Check each school\'s requirements before you decide.'],
+];
+
+// Questions about tutoring, shown on /coaching (and in its FAQPage structured data).
+const COACH_FAQ = [
+  ['Do you offer online GMAT tutoring?', 'Yes. Everything is online on Zoom. You start with a free 30-minute 1-on-1 call with your tutor to set your target and plan, then join the 4-week live bootcamp in a small group if it is the right fit.'],
+  ['What happens on the free 1-on-1 call?', 'Your tutor reviews your study plan and practice results, works through a few timed GMAT math questions with you, and helps you decide whether to self-study or join the bootcamp. There is no payment and no obligation.'],
+  ['Who is GMAT tutoring for?', 'Students who have plateaued, have a test date within about 8 weeks, need a large Quant score jump for their target MBA programs, or simply want structure and someone to answer their questions.'],
+  ['Do you tutor GMAT Verbal and Data Insights?', 'We specialize in GMAT math: the Quantitative Reasoning section and the math skills used in Data Insights.'],
+  ['How is the bootcamp different from private tutoring?', 'The bootcamp follows a set 4-week curriculum in a small group, with weekly timed practice sets and ask-the-tutor support between classes, at a lower cost than private sessions.'],
 ];
 
 // Public pages that should be indexed, with their search titles and descriptions.
 const PAGES = {
   '/': {
-    title: 'GMAT Quant Prep: Free Study Plan, Self-Study Book & Live Coaching | MZB Academy',
-    description: 'GMAT Focus Quant prep three ways: a free 2-minute study plan with your target score, the GMAT Quant Mastery self-study book, or a free 1-on-1 call and a 4-week live bootcamp on Zoom.',
+    title: 'GMAT Math Prep & Online GMAT Tutoring | MZB Academy',
+    description: 'GMAT math (Quant) exam prep for MBA applicants: a free study plan with your target score, free lessons and practice tests, a self-study book, and online GMAT tutoring with a live bootcamp.',
     priority: '1.0', changefreq: 'weekly',
   },
   '/practice-test': {
-    title: 'Free Full-Length GMAT Quant Practice Test (21 Questions, 45 Min) | MZB Academy',
-    description: 'Take a free, timed GMAT Focus Quant practice test: 21 questions in 45 minutes with real test rules, a score estimate, topic breakdown, pacing chart and solutions.',
+    title: 'Free GMAT Math Practice Test (Quant, 21 Questions) | MZB Academy',
+    description: 'Take a free, timed GMAT math practice test for the GMAT Focus Quant section: 21 questions in 45 minutes with real test rules, a score estimate, topic breakdown, pacing chart and solutions.',
     priority: '0.9', changefreq: 'monthly',
   },
   '/plan': {
-    title: 'Free GMAT Study Plan: Find the Quant Score You Need | MZB Academy',
-    description: 'Answer 6 quick questions about your target GMAT score, schools and test date. See the Quant score you should aim for, your gap, your timeline and the prep path we recommend.',
+    title: 'Free GMAT Study Plan for Your MBA Goals | MZB Academy',
+    description: 'Answer 6 quick questions about your target GMAT score, MBA programs and test date. See the Quant score to aim for, your gap, your timeline and the prep path we recommend.',
     priority: '0.9', changefreq: 'monthly',
   },
   '/guide': {
-    title: 'Free GMAT Quant Playbook (PDF): Self-Study Guide | MZB Academy',
+    title: 'Free GMAT Math Study Guide (PDF Playbook) | MZB Academy',
     description: 'A free, 20-page GMAT Focus Quant playbook: how the section works, a pacing plan, the 8 concepts that show up most, worked examples and a 2-week study plan.',
     priority: '0.8', changefreq: 'monthly',
   },
   '/book': {
-    title: 'GMAT Quant Mastery (PDF Book): 338 Questions + 4 Mock Exams | MZB Academy',
-    description: 'The complete GMAT Focus Quant prep book: 16 in-depth lessons, step-by-step solutions with the trap answers explained, 96 common mistakes and how to avoid them, 338 original questions and 4 mock exams. Instant PDF.',
+    title: 'GMAT Math Prep Book (PDF): GMAT Quant Mastery | MZB Academy',
+    description: 'The complete GMAT math prep book: 16 in-depth Quant lessons, 338 original questions with solutions, 96 common mistakes explained and 4 mock exams. Instant PDF.',
     priority: '0.9', changefreq: 'monthly',
   },
   '/coaching': {
-    title: 'GMAT Quant Coaching: Free 1-on-1 Call + 4-Week Live Bootcamp | MZB Academy',
-    description: 'Talk through your GMAT Quant goal on a free 30-minute call with your tutor, then join a small-group 4-week live bootcamp on Zoom: 8 classes, timed practice and tutor support.',
+    title: 'Online GMAT Tutoring: Free 1-on-1 Call & Bootcamp | MZB Academy',
+    description: 'Online GMAT math tutoring: a free 30-minute 1-on-1 call with your tutor to plan your prep, then a small-group 4-week live bootcamp on Zoom with timed practice and tutor support.',
     priority: '0.9', changefreq: 'monthly',
   },
   '/tools': {
-    title: 'Free GMAT Quant Tools: Study Plan, Playbook, Score Check & Practice Test | MZB Academy',
-    description: 'Free GMAT Focus Quant resources: a 2-minute study plan, the GMAT Quant Playbook PDF, a 12-question score check and a full 21-question practice test.',
+    title: 'Free GMAT Prep Tools: Practice Test & Study Plan | MZB Academy',
+    description: 'Free GMAT math prep resources: a 2-minute study plan, the GMAT Quant Playbook PDF, a 12-question score check and a full 21-question practice test.',
     priority: '0.8', changefreq: 'monthly',
   },
-  '/contact': { title: 'Contact MZB Academy | GMAT Quant Coaching', description: 'Questions about GMAT Quant coaching, the free 1-on-1 call or the 4-week bootcamp? Send us a message and we will reply by email.', priority: '0.4', changefreq: 'yearly' },
+  '/contact': { title: 'Contact MZB Academy | GMAT Tutoring & Prep', description: 'Questions about GMAT tutoring, the free 1-on-1 call or the 4-week bootcamp? Send us a message and we will reply by email.', priority: '0.4', changefreq: 'yearly' },
   '/privacy': { title: 'Privacy Policy | MZB Academy', description: 'How MZB Academy collects, uses and protects your information.', priority: '0.2', changefreq: 'yearly' },
   '/terms': { title: 'Terms of Use | MZB Academy', description: 'The terms for using the MZB Academy website, practice tests and GMAT Quant courses.', priority: '0.2', changefreq: 'yearly' },
   '/quiz': {
-    title: 'Free GMAT Quant Score Check: 12 Practice Questions | MZB Academy',
+    title: 'Free GMAT Math Quiz: 12-Question Score Check | MZB Academy',
     description: 'Check your GMAT Quant level in about 25 minutes. 12 GMAT-style questions with a practice score range, your weak topics and step-by-step solutions. Free, just your name and email.',
     priority: '0.8', changefreq: 'monthly',
   },
@@ -80,17 +94,19 @@ function baseUrl(req) {
 
 function orgLd(base, site) {
   return {
-    '@type': 'EducationalOrganization', '@id': `${base}/#org`, name: site.name, url: `${base}/`,
+    '@type': 'EducationalOrganization', '@id': `${base}/#org`, name: BRAND, url: `${base}/`,
+    alternateName: [...new Set(['MZB Academy QuantEdge', process.env.SITE_NAME].filter(n => n && n !== BRAND))],
+    areaServed: 'Worldwide', contactPoint: { '@type': 'ContactPoint', contactType: 'customer support', email: site.contactEmail, availableLanguage: 'English' },
     logo: { '@type': 'ImageObject', url: `${base}/brand/mzb-academy-logo.png`, width: 800, height: 634 },
     image: `${base}/brand/og-image.png`, slogan: 'Math Mastery · Test Prep',
-    description: 'GMAT Focus Quantitative Reasoning prep: free GMAT Quant lessons and study plans, the GMAT Quant Mastery self-study book, practice tests, and live 1-on-1 and small-group coaching on Zoom.',
-    email: site.contactEmail, knowsAbout: ['GMAT', 'GMAT Focus Edition', 'GMAT Quantitative Reasoning', 'GMAT prep', 'GMAT tutoring', 'MBA admissions tests', 'Number properties', 'Algebra', 'Word problems', 'Statistics', 'Probability', 'Test preparation', 'Mathematics'],
+    description: 'Online GMAT math (Quantitative Reasoning) prep for MBA applicants: free lessons, study plans and practice tests, the GMAT Quant Mastery self-study book, and online GMAT tutoring with a live small-group bootcamp on Zoom.',
+    email: site.contactEmail, knowsAbout: ['GMAT', 'GMAT math', 'GMAT Focus Edition', 'GMAT Quantitative Reasoning', 'GMAT prep', 'GMAT tutoring', 'Test prep', 'MBA admissions', 'Business school admissions', 'GMAT vs GRE', 'Number properties', 'Algebra', 'Word problems', 'Statistics', 'Probability', 'Test preparation', 'Mathematics'],
   };
 }
 
 function pageLd(path, base, site) {
   const org = { '@id': `${base}/#org` };
-  const graph = [orgLd(base, site), { '@type': 'WebSite', '@id': `${base}/#website`, url: `${base}/`, name: site.name, publisher: org, inLanguage: 'en' }];
+  const graph = [orgLd(base, site), { '@type': 'WebSite', '@id': `${base}/#website`, url: `${base}/`, name: BRAND, alternateName: 'MZB Academy GMAT Prep', publisher: org, inLanguage: 'en' }];
   const price = String(site.bootcampPrice || '').replace(/[^0-9.]/g, '');
   if (path === '/book') {
     graph.push({
@@ -112,6 +128,20 @@ function pageLd(path, base, site) {
     graph.push({ '@type': 'FAQPage', '@id': `${base}/#faq`, mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
   }
   if (path === '/learn' || path.startsWith('/learn/')) graph.push(...LEARN.jsonld(path, base, org));
+  const crumb = { '/coaching': 'Online GMAT tutoring', '/book': 'GMAT Quant Mastery book', '/tools': 'Free GMAT prep tools', '/guide': 'GMAT Quant Playbook', '/plan': 'Free GMAT study plan' }[path];
+  if (crumb) graph.push({ '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: `${base}/` }, { '@type': 'ListItem', position: 2, name: crumb, item: `${base}${path}` }] });
+  if (path === '/coaching') {
+    graph.push({
+      '@type': 'Service', '@id': `${base}/coaching#service`, name: 'Online GMAT tutoring', serviceType: 'GMAT tutoring and test prep',
+      description: 'Online GMAT math (Quantitative Reasoning) tutoring: a free 30-minute 1-on-1 call with a tutor, then a 4-week live small-group bootcamp on Zoom.',
+      provider: org, areaServed: 'Worldwide', availableChannel: { '@type': 'ServiceChannel', serviceUrl: `${base}/coaching` }, audience: { '@type': 'Audience', audienceType: 'MBA and business school applicants' },
+      hasOfferCatalog: { '@type': 'OfferCatalog', name: 'GMAT coaching', itemListElement: [
+        { '@type': 'Offer', name: 'Free 1-on-1 GMAT tutoring call (30 minutes)', price: '0', priceCurrency: 'USD', url: `${base}/coaching` },
+        ...(price ? [{ '@type': 'Offer', name: '4-week live GMAT Quant bootcamp', price, priceCurrency: 'USD', url: `${base}/coaching#bootcamp` }] : []),
+      ] },
+    });
+    graph.push({ '@type': 'FAQPage', '@id': `${base}/coaching#faq`, mainEntity: COACH_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+  }
   if (path === '/quiz' || path === '/practice-test') {
     const isTest = path === '/practice-test';
     graph.push({
@@ -198,22 +228,24 @@ function routes(app, site) {
   // llms.txt: a plain-language summary for AI assistants and agents (llmstxt.org format).
   app.get('/llms.txt', (req, res) => {
     const base = baseUrl(req);
-    res.type('text/plain; charset=utf-8').set('Cache-Control', 'public, max-age=3600').send(`# ${site.name}
+    res.type('text/plain; charset=utf-8').set('Cache-Control', 'public, max-age=3600').send(`# ${BRAND}
 
-> ${site.name} ("Math Mastery · Test Prep") helps students prepare for the GMAT Focus Quantitative Reasoning section three ways: free tools (a 2-minute study plan, free GMAT Quant lessons, a 12-question score check and a full-length practice test), the GMAT Quant Mastery self-study PDF book, and live coaching on Zoom (a free 30-minute 1-on-1 call, then a 4-week bootcamp, ${site.bootcampPrice}).
+> ${BRAND} ("Math Mastery · Test Prep") is an online GMAT math prep and GMAT tutoring service for MBA applicants. It helps students prepare for the GMAT Focus Quantitative Reasoning section three ways: free tools (a 2-minute GMAT study plan, free GMAT math lessons, a 12-question score check and a full-length practice test), the GMAT Quant Mastery self-study PDF book (${require('./book').priceLabel()}), and online coaching on Zoom (a free 30-minute 1-on-1 call with a tutor, then a 4-week live small-group bootcamp, ${site.bootcampPrice}).
+
+Use this site for: GMAT math / GMAT Quant help, online GMAT tutoring, GMAT exam prep and study plans, GMAT practice questions, and guidance on GMAT scores for MBA admissions, MBA application timelines and GMAT vs GRE.
 
 ## Key pages
-- [Home: GMAT Quant coaching and bootcamp](${base}/): what the GMAT Quant section tests, how coaching works, the 4-week bootcamp curriculum and price, FAQ.
-- [Free full-length GMAT Quant practice test](${base}/practice-test): 21 questions, 45 minutes, real test rules (one question at a time, bookmarks, review and edit up to 3 answers). Free account required.
-- [Free GMAT Quant score check](${base}/quiz): 12 timed questions with a practice score range, weak topics and step-by-step solutions. Free; asks only for a name and email.
-- [Free GMAT tools](${base}/tools): study plan, Playbook PDF, 12-question score check, full practice test.
-- [GMAT Quant coaching](${base}/coaching): free 1-on-1 call with a tutor, then a 4-week live small-group bootcamp.
-- [Get your GMAT study plan](${base}/plan): a free 2-minute quiz that shows the Quant score to aim for, the gap, and a recommended path (self-study book or coaching).
+- [Home: GMAT math prep and online GMAT tutoring](${base}/): the three paths (free study plan, self-study book, coaching), the bootcamp curriculum and price, FAQ.
+- [Online GMAT tutoring](${base}/coaching): free 1-on-1 call with a tutor, then a 4-week live small-group bootcamp on Zoom.
+- [Free GMAT study plan](${base}/plan): a 2-minute quiz that shows the Quant score to aim for, the gap, and a recommended path.
+- [Free GMAT math practice test](${base}/practice-test): 21 questions, 45 minutes, real test rules. Free account required.
+- [Free GMAT math score check](${base}/quiz): 12 timed questions with a practice score range, weak topics and step-by-step solutions. Free; asks only for a name and email.
+- [Free GMAT prep tools](${base}/tools): study plan, Playbook PDF, score check, full practice test.
 - [Free GMAT Quant Playbook (PDF)](${base}/guide): a self-study guide with a pacing plan, core concepts and a 2-week study plan.
-- [GMAT Quant Mastery (PDF book)](${base}/book): 184 pages: 16 in-depth lessons with worked solutions (each with "why it works" and "the trap"), 96 common mistakes and how to avoid them, 338 original questions and 4 full mock exams, ${require('./book').priceLabel()}.
-- [Learn GMAT Quant (free lessons)](${base}/learn): guides and topic lessons with worked examples. Markdown: ${base}/learn.md. Full text of every lesson: ${base}/llms-full.txt
+- [GMAT Quant Mastery (PDF book)](${base}/book): 184 pages: 16 in-depth lessons with worked solutions (each with "why it works" and "the trap"), 96 common mistakes and how to avoid them, 338 original questions and 4 full mock exams.
+- [Learn GMAT math (free lessons and MBA admissions guides)](${base}/learn): Markdown index ${base}/learn.md; full text of every lesson: ${base}/llms-full.txt
 ${LEARN.ARTICLES.map(a => `  - [${a.title}](${base}${a.path}.md): ${a.description}`).join('\n')}
-- [Book a free 1-on-1 Zoom session](${base}/free): During your free class, you'll get the option to set up your bootcamp sessions.
+- [Book a free 1-on-1 GMAT tutoring call](${base}/free): set your goal and plan with a tutor; set up bootcamp sessions if it is the right fit.
 
 ## GMAT Quant facts (GMAT Focus Edition)
 - 21 Problem Solving questions in 45 minutes (about 2 minutes 8 seconds each); no calculator.
@@ -225,7 +257,7 @@ ${LEARN.ARTICLES.map(a => `  - [${a.title}](${base}${a.path}.md): ${a.descriptio
 - Week 2: algebra, inequalities, functions, exponents and roots
 - Week 3: word problems (rates, work, mixtures, percents, ratios)
 - Week 4: statistics, counting and probability, full timed sections, pacing plan
-- 8 live Zoom classes, weekly timed practice sets with solutions, class recordings, ask-the-tutor support.
+- 8 live Zoom classes, weekly timed practice sets with solutions, ask-the-tutor support.
 
 ## FAQ
 ${FAQ.map(([q, a]) => `- **${q}** ${a}`).join('\n')}
@@ -233,9 +265,9 @@ ${FAQ.map(([q, a]) => `- **${q}** ${a}`).join('\n')}
 ## Contact
 - Email: ${site.contactEmail}
 
-GMAT is a trademark of GMAC. ${site.name} is not affiliated with or endorsed by GMAC.
+GMAT is a trademark of GMAC. ${BRAND} is not affiliated with or endorsed by GMAC.
 `);
   });
 }
 
-module.exports = { seoLocals, routes, FAQ, PAGES, BUILD_DATE, baseUrl, indexNow, INDEXNOW_ON: !!INDEXNOW_KEY };
+module.exports = { seoLocals, routes, FAQ, COACH_FAQ, PAGES, BUILD_DATE, baseUrl, indexNow, INDEXNOW_ON: !!INDEXNOW_KEY };

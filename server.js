@@ -37,7 +37,7 @@ function formatPrice(v) {
   return t;
 }
 const SITE = {
-  name: process.env.SITE_NAME || 'MZB Academy',
+  name: 'MZB Academy', // the brand everywhere (an old SITE_NAME variable in Vercel no longer overrides it)
   bootcampPrice: formatPrice(process.env.BOOTCAMP_PRICE || '349'),
   paymentLink: process.env.PAYMENT_LINK || '', // e.g. a Stripe Payment Link
   contactEmail: process.env.CONTACT_EMAIL || 'support@mzbacademy.com',
@@ -185,8 +185,11 @@ const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 20, standardHea
 // ---------- public ----------
 app.get('/', wrap(async (req, res) => res.render('home', { title: 'GMAT Quant Coaching', faq: SEO.FAQ, samples: SAMPLES, proof: PROOF.view(await PROOF.getProof()) })));
 
+// Short, memorable URLs for ads, social posts and email signatures (permanent redirects).
+for (const [from, to] of Object.entries({ '/gmat-tutoring': '/coaching', '/gmat-tutor': '/coaching', '/gmat-math': '/learn/gmat-math', '/mba-admissions': '/learn/mba-admissions-gmat', '/gmat-vs-gre': '/learn/gmat-vs-gre', '/gmat-study-plan': '/plan', '/gmat-practice-test': '/practice-test' }))
+  app.get(from, (req, res) => res.redirect(301, to));
 require('./learn').routes(app, SITE); // free GMAT Quant lessons, Markdown copies and /llms-full.txt
-app.get('/coaching', wrap(async (req, res) => res.render('coaching', { title: 'GMAT Quant coaching', proof: PROOF.view(await PROOF.getProof()), faq: SEO.FAQ })));
+app.get('/coaching', wrap(async (req, res) => res.render('coaching', { title: 'Online GMAT tutoring', proof: PROOF.view(await PROOF.getProof()), faq: SEO.FAQ, coachFaq: SEO.COACH_FAQ })));
 app.get('/tools', (req, res) => res.render('tools', { title: 'Free GMAT Quant tools' }));
 
 app.get('/register', wrap(async (req, res) => {

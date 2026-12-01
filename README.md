@@ -41,7 +41,7 @@ Without `PAYMENT_LINK`, registration simply holds the seat and you invoice the s
 ## Day-to-day use
 
 - **New free-session request** → `/admin` → enter the confirmed time and your Zoom link → status *scheduled* → Save. The student sees a *Join Zoom session* button.
-- **Bootcamp class links / recordings / practice sets** → *Share with students*, audience *Enrolled bootcamp students only*.
+- **Bootcamp class links / practice sets** → *Share with students*, audience *Enrolled bootcamp students only*.
 - **Password resets**: there's no automated email yet; the login page tells students to email you. To reset, delete their row in Neon's SQL editor (`DELETE FROM docs WHERE collection='users' AND data->>'email'='student@x.com';`) and ask them to register again — or ask me to add email-based password reset.
 
 ## Run locally
@@ -109,3 +109,6 @@ Emails to students (reply-to = support@): welcome, study plan, Playbook link, fr
 - Each lesson also has a Markdown version (/learn/<slug>.md); /learn.md, /llms.txt and /llms-full.txt are for AI assistants.
 - Each lesson has Article/LearningResource, BreadcrumbList and FAQPage structured data; the sitemap lists every lesson.
 - Optional Vercel variables: INDEXNOW_KEY (any 32 letters/numbers; adds an Admin button that notifies Bing and others), LEARN_UPDATED (YYYY-MM-DD, set when you edit lessons).
+
+- Keyword pages (Nov 30): /learn/gmat-math, /learn/gmat-tutoring-vs-self-study, and MBA guides /learn/mba-admissions-gmat, /learn/mba-application-timeline, /learn/gmat-vs-gre (learn-mba.js). /coaching is the "online GMAT tutoring" page (Service + FAQPage data). Short redirect URLs: /gmat-tutoring, /gmat-tutor, /gmat-math, /mba-admissions, /gmat-vs-gre, /gmat-study-plan, /gmat-practice-test.
+- The brand is always "MZB Academy" (server.js). An old SITE_NAME variable in Vercel is now only used as an alternate name in structured data; you can delete it.

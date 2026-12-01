@@ -94,7 +94,7 @@
               <form method="post" action="/enroll"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn">Pay <%= site.bootcampPrice %></button></form>
             <% } %>
           <% } else { %>
-            <p class="muted">You're in! Class links, recordings and practice sets appear under "From your tutor" below.</p>
+            <p class="muted">You're in! Class links and practice sets appear under "From your tutor" below.</p>
           <% } %>
         <% } else { %>
           <p class="price-inline"><%= site.bootcampPrice %> <span class="muted">· 8 live classes over 4 weeks</span></p>

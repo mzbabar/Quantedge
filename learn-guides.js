@@ -4,7 +4,7 @@ module.exports = [
   slug: 'gmat-quant-section',
   group: 'guide',
   title: 'GMAT Quant Section: Format, Topics and Scoring',
-  seoTitle: 'GMAT Quant Section Explained: Format, Topics, Scoring (GMAT Focus 2026–2027)',
+  seoTitle: 'GMAT Quant Section: Format, Topics & Scoring (2026–2027)',
   description: 'Everything about the GMAT Focus Quantitative Reasoning section: 21 questions in 45 minutes, no calculator, the topics tested, how the 60–90 Quant score works, and how to prepare.',
   keywords: ['GMAT quant section', 'GMAT Focus Edition quant', 'GMAT quantitative reasoning', 'GMAT math section', 'GMAT quant topics', 'GMAT quant syllabus', 'GMAT quant score'],
   faq: [
@@ -77,9 +77,9 @@ Most students need **6 to 10 weeks** of focused Quant work, at about 8 to 10 hou
   slug: 'gmat-quant-formulas',
   group: 'guide',
   title: 'GMAT Quant Formulas Cheat Sheet',
-  seoTitle: 'GMAT Quant Formulas Cheat Sheet (GMAT Focus Edition) | Free',
+  seoTitle: 'GMAT Math Formulas Cheat Sheet (Quant, GMAT Focus)',
   description: 'Every formula you need for GMAT Focus Quant on one page: percents, ratios, rates and work, interest, exponents, algebra identities, statistics, counting and probability, with quick examples.',
-  keywords: ['GMAT quant formulas', 'GMAT math formulas', 'GMAT formula sheet', 'GMAT cheat sheet', 'GMAT formulas list', 'GMAT focus formulas'],
+  keywords: ['GMAT math formulas', 'GMAT quant formulas', 'GMAT formula sheet', 'GMAT cheat sheet', 'GMAT formulas list', 'GMAT focus formulas'],
   faq: [
     ['Do I get a formula sheet on the GMAT?', 'No. No formulas are given on the test, so you need to know them from memory.'],
     ['Do I need geometry formulas for GMAT Focus?', 'No. Plane geometry is not tested on the GMAT Focus Edition, so you can skip area, volume and triangle formulas. Slope and line equations can still appear in algebra questions.'],
@@ -190,10 +190,10 @@ Lesson: [GMAT counting and probability](/learn/gmat-counting-probability)
 {
   slug: 'gmat-study-plan',
   group: 'guide',
-  title: 'GMAT Quant Study Plan: 4, 8 and 12-Week Schedules',
-  seoTitle: 'GMAT Study Plan: How to Prepare for GMAT Quant in 4, 8 or 12 Weeks',
+  title: 'How to Study for the GMAT: 4, 8 and 12-Week Study Plans',
+  seoTitle: 'How to Study for the GMAT: 4, 8 & 12-Week Study Plans',
   description: 'How long to study for the GMAT and exactly what to do each week. Free 4-week, 8-week and 12-week GMAT Quant study plans with weekly goals, hours and practice-test checkpoints.',
-  keywords: ['GMAT study plan', 'how to prepare for GMAT', 'how long to study for GMAT', 'GMAT study schedule', 'GMAT prep plan', 'GMAT quant study plan', 'self-study GMAT'],
+  keywords: ['GMAT study plan', 'how to study for the GMAT', 'GMAT exam prep', 'how to prepare for GMAT', 'how long to study for GMAT', 'GMAT study schedule', 'GMAT prep plan', 'GMAT quant study plan', 'self-study GMAT'],
   faq: [
     ['How many hours should I study for the GMAT?', 'Many students plan for roughly 100 hours or more across all three sections. For Quant alone, 6 to 10 weeks at 8 to 10 hours a week is a common range. Your starting level and target score matter most.'],
     ['Can I prepare for the GMAT in one month?', 'Yes, if your fundamentals are solid and you can study about 12 to 15 hours a week. Use the 4-week plan and take a full practice section every weekend.'],
@@ -273,7 +273,7 @@ Self-study works well with a structured book and honest timing. Our [GMAT Quant 
   slug: 'gmat-quant-tips',
   group: 'guide',
   title: 'GMAT Quant Tips: Pacing, Mental Math and Strategy',
-  seoTitle: '15 GMAT Quant Tips: Pacing, Mental Math and No-Calculator Strategies',
+  seoTitle: '15 GMAT Math Tips: Pacing, Mental Math & Strategy',
   description: 'Practical GMAT Quant tips from a tutor: a pacing plan for 21 questions in 45 minutes, mental-math shortcuts, picking numbers, working backwards, estimation and how to avoid careless errors.',
   keywords: ['GMAT quant tips', 'GMAT quant strategies', 'GMAT math tips', 'GMAT pacing', 'GMAT mental math', 'GMAT quant shortcuts', 'improve GMAT quant score'],
   faq: [
@@ -328,7 +328,7 @@ Try them on a free timed [Quant score check](/quiz) (12 questions) or a full [pr
   slug: 'gmat-score-scale',
   group: 'guide',
   title: 'GMAT Score Scale Explained (205–805 and Quant 60–90)',
-  seoTitle: 'GMAT Score Scale Explained: 205–805 Total and 60–90 Quant Scores',
+  seoTitle: 'GMAT Score Scale Explained: 205–805 and Quant 60–90',
   description: 'How GMAT Focus scores work: the 205–805 total score, the 60–90 section scores, how Quant affects your total, what a good GMAT score is, and how to set a realistic Quant target.',
   keywords: ['GMAT score scale', 'GMAT score range', 'GMAT Focus score', 'what is a good GMAT score', 'GMAT quant score', 'GMAT score chart', 'GMAT 705', 'GMAT 655'],
   faq: [

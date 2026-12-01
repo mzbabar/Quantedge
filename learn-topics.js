@@ -5,7 +5,7 @@ module.exports = [
   slug: 'gmat-number-properties',
   group: 'topic',
   title: 'GMAT Number Properties: Divisibility, Primes and Remainders',
-  seoTitle: 'GMAT Number Properties: Divisibility, Primes, Remainders + Practice Questions',
+  seoTitle: 'GMAT Number Properties: Primes, Divisibility, Remainders',
   description: 'Learn GMAT number properties step by step: divisibility rules, prime factorization, number of factors, GCF and LCM, odd and even rules, remainders and units-digit cycles, with worked examples.',
   keywords: ['GMAT number properties', 'GMAT remainder problems', 'GMAT divisibility', 'GMAT prime factorization', 'GMAT odd even', 'GMAT units digit', 'GMAT integer properties'],
   faq: [
@@ -81,7 +81,7 @@ Powers repeat their last digit in short cycles. Powers of 7 end in 7, 9, 3, 1, t
   slug: 'gmat-percent-problems',
   group: 'topic',
   title: 'GMAT Percent Problems: Percent Change, Discounts and Interest',
-  seoTitle: 'GMAT Percent Problems: Percent Change, Successive Percents, Interest (Examples)',
+  seoTitle: 'GMAT Percent Problems: Percent Change & Interest',
   description: 'Master GMAT percent questions: percent of a number, percent change, successive increases and decreases, reverse percents, and simple versus compound interest, with step-by-step solutions.',
   keywords: ['GMAT percent problems', 'GMAT percentage questions', 'GMAT percent change', 'GMAT compound interest', 'GMAT successive percentage', 'GMAT discount problems'],
   faq: [
@@ -149,7 +149,7 @@ Percents appear in a large share of GMAT word problems: prices, discounts, popul
   slug: 'gmat-ratios-proportions',
   group: 'topic',
   title: 'GMAT Ratios and Proportions',
-  seoTitle: 'GMAT Ratio Problems: Ratios, Proportions and Combined Ratios (Worked Examples)',
+  seoTitle: 'GMAT Ratio Problems: Ratios & Proportions Explained',
   description: 'Learn to solve GMAT ratio questions fast: parts of a whole, the multiplier (k) method, combining ratios with a shared term, changing ratios and proportions, with worked examples and practice.',
   keywords: ['GMAT ratio problems', 'GMAT ratios and proportions', 'GMAT combined ratios', 'GMAT ratio questions', 'GMAT proportion problems'],
   faq: [
@@ -212,7 +212,7 @@ A ratio compares quantities. The key to every GMAT ratio question is to turn the
   slug: 'gmat-rate-work-problems',
   group: 'topic',
   title: 'GMAT Rate and Work Problems',
-  seoTitle: 'GMAT Rate Problems and Work Problems: Formulas, Average Speed, Worked Examples',
+  seoTitle: 'GMAT Rate and Work Problems: Formulas & Examples',
   description: 'Solve GMAT rate, speed and work problems with one method: distance = rate × time, average speed, relative speed, combined work rates, pipes and machines, with step-by-step examples.',
   keywords: ['GMAT rate problems', 'GMAT work problems', 'GMAT speed distance time', 'GMAT average speed', 'GMAT work rate formula', 'GMAT combined work'],
   faq: [
@@ -275,7 +275,7 @@ Rate and work problems share one idea: **Amount = Rate × Time.** For travel, th
   slug: 'gmat-algebra',
   group: 'topic',
   title: 'GMAT Algebra: Equations, Quadratics and Functions',
-  seoTitle: 'GMAT Algebra: Linear Equations, Quadratics, Systems and Functions (With Examples)',
+  seoTitle: 'GMAT Algebra: Equations, Quadratics & Functions',
   description: 'The GMAT algebra you need: solving linear equations and systems, factoring quadratics, algebraic identities, functions and word-problem translation, with worked examples and common traps.',
   keywords: ['GMAT algebra', 'GMAT quadratic equations', 'GMAT linear equations', 'GMAT functions', 'GMAT system of equations', 'GMAT algebra questions'],
   faq: [
@@ -346,7 +346,7 @@ Algebra is the engine behind most GMAT Quant questions, including word problems.
   slug: 'gmat-inequalities-absolute-value',
   group: 'topic',
   title: 'GMAT Inequalities and Absolute Value',
-  seoTitle: 'GMAT Inequalities and Absolute Value: Rules, Traps and Practice Questions',
+  seoTitle: 'GMAT Inequalities & Absolute Value: Rules & Practice',
   description: 'Learn the GMAT inequality rules: flipping the sign, compound inequalities, counting integer solutions, absolute value equations and inequalities, and squared inequalities, with worked examples.',
   keywords: ['GMAT inequalities', 'GMAT absolute value', 'GMAT inequality rules', 'GMAT absolute value inequalities', 'GMAT modulus questions'],
   faq: [
@@ -408,7 +408,7 @@ Inequalities work like equations with one big exception, and absolute value is s
   slug: 'gmat-exponents-and-roots',
   group: 'topic',
   title: 'GMAT Exponents and Roots',
-  seoTitle: 'GMAT Exponents and Roots: Rules, Same-Base Equations and Simplifying Radicals',
+  seoTitle: 'GMAT Exponents and Roots: Rules & Practice Questions',
   description: 'All the GMAT exponent and root rules with examples: multiplying and dividing powers, negative and zero exponents, solving same-base equations, factoring powers, and simplifying square roots.',
   keywords: ['GMAT exponents', 'GMAT roots', 'GMAT exponent rules', 'GMAT square roots', 'GMAT radicals', 'GMAT exponent questions'],
   faq: [
@@ -472,7 +472,7 @@ Exponent questions look scary but follow a handful of rules. The master move is 
   slug: 'gmat-statistics',
   group: 'topic',
   title: 'GMAT Statistics: Mean, Median, Range and Standard Deviation',
-  seoTitle: 'GMAT Statistics: Mean, Median, Weighted Average and Standard Deviation (Examples)',
+  seoTitle: 'GMAT Statistics: Mean, Median & Standard Deviation',
   description: 'GMAT statistics made simple: mean and the sum trick, median, mode, range, weighted averages, evenly spaced sets and standard deviation rules, with worked examples and practice questions.',
   keywords: ['GMAT statistics', 'GMAT mean median', 'GMAT standard deviation', 'GMAT weighted average', 'GMAT average problems', 'GMAT statistics questions'],
   faq: [
@@ -534,7 +534,7 @@ GMAT statistics is mostly about averages. The single most useful idea: **Sum = M
   slug: 'gmat-counting-probability',
   group: 'topic',
   title: 'GMAT Counting and Probability (Combinatorics)',
-  seoTitle: 'GMAT Probability and Combinatorics: Permutations, Combinations, Practice Questions',
+  seoTitle: 'GMAT Probability & Combinatorics: Practice Questions',
   description: 'Learn GMAT counting and probability: the multiplication principle, permutations vs combinations, arrangements with repeats, independent events, without-replacement draws and "at least one" problems.',
   keywords: ['GMAT probability', 'GMAT combinatorics', 'GMAT permutations and combinations', 'GMAT counting problems', 'GMAT probability questions', 'GMAT at least one probability'],
   faq: [

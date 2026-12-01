@@ -41,7 +41,7 @@
       <a href="/learn"<%- path.startsWith('/learn') ? ' aria-current="page"' : '' %>>Learn</a>
       <a href="/tools"<%- path === '/tools' ? ' aria-current="page"' : '' %>>Free tools</a>
       <a href="/book"<%- path === '/book' ? ' aria-current="page"' : '' %>>The Book</a>
-      <a href="/coaching"<%- path === '/coaching' ? ' aria-current="page"' : '' %>>Coaching</a>
+      <a href="/coaching"<%- path === '/coaching' ? ' aria-current="page"' : '' %>>Tutoring</a>
       <% if (user) { %>
         <% if (user.role === 'admin') { %><a href="/admin">Admin</a><% } %>
         <a href="/dashboard">Dashboard</a>
